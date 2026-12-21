@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Dapple mark: a sun rising over open pages</title>
+  <circle cx="206" cy="186" r="106" fill="#FFD978"/>
+  <path d="M70 376 C76 322 128 282 212 270 C224 268 230 278 224 288 C206 330 172 362 126 386 C106 392 84 388 70 376 Z" fill="#F5AA80" stroke="#FFF6E8" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M168 392 C172 296 262 206 420 178 C436 175 446 188 440 202 C418 290 352 358 248 408 C220 412 190 406 168 392 Z" fill="#ED967E" stroke="#FFF6E8" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M226 396 C262 330 330 270 438 214" fill="none" stroke="#FFF6E8" stroke-width="9" stroke-linecap="round"/>
+  <path d="M262 400 C296 344 350 296 440 246 C436 262 424 280 410 296 C380 336 330 372 290 404 Z" fill="#E97867"/>
+</svg>

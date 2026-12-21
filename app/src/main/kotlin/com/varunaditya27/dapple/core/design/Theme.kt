@@ -1,0 +1,93 @@
+package com.varunaditya27.dapple.core.design
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import com.varunaditya27.dapple.domain.model.ThemeMode
+
+private val LightColors = lightColorScheme(
+    primary = Palette.Coral,
+    onPrimary = Palette.Cocoa,
+    primaryContainer = Palette.Peach,
+    onPrimaryContainer = Palette.Cocoa,
+    secondary = Palette.Butter,
+    onSecondary = Palette.Cocoa,
+    secondaryContainer = Palette.Butter,
+    onSecondaryContainer = Palette.Cocoa,
+    tertiary = Palette.Sage,
+    onTertiary = Palette.Cocoa,
+    tertiaryContainer = Palette.Sage,
+    onTertiaryContainer = Palette.Cocoa,
+    background = Palette.Vanilla,
+    onBackground = Palette.Cocoa,
+    surface = Palette.Paper,
+    onSurface = Palette.Cocoa,
+    surfaceVariant = Palette.Vanilla,
+    onSurfaceVariant = Palette.CocoaSoft,
+    surfaceContainerLowest = Palette.Paper,
+    surfaceContainerLow = Palette.Paper,
+    surfaceContainer = Palette.Paper,
+    surfaceContainerHigh = Palette.Peach.copy(alpha = 0.35f),
+    surfaceContainerHighest = Palette.Peach.copy(alpha = 0.5f),
+    outline = Palette.CocoaSoft,
+    outlineVariant = Palette.Hairline,
+    error = Palette.CoralInk,
+    onError = Palette.Paper,
+    errorContainer = Palette.Peach,
+    onErrorContainer = Palette.Cocoa,
+)
+
+private val DarkColors = darkColorScheme(
+    primary = Palette.Coral,
+    onPrimary = Palette.NightBase,
+    primaryContainer = Palette.NightRaised,
+    onPrimaryContainer = Palette.Peach,
+    secondary = Palette.Butter,
+    onSecondary = Palette.NightBase,
+    secondaryContainer = Palette.NightRaised,
+    onSecondaryContainer = Palette.Butter,
+    tertiary = Palette.Sage,
+    onTertiary = Palette.NightBase,
+    background = Palette.NightBase,
+    onBackground = Palette.NightText,
+    surface = Palette.NightSurface,
+    onSurface = Palette.NightText,
+    surfaceVariant = Palette.NightRaised,
+    onSurfaceVariant = Palette.NightTextSoft,
+    surfaceContainerLowest = Palette.NightBase,
+    surfaceContainerLow = Palette.NightSurface,
+    surfaceContainer = Palette.NightSurface,
+    surfaceContainerHigh = Palette.NightRaised,
+    surfaceContainerHighest = Palette.NightRaised,
+    outline = Palette.NightTextSoft,
+    outlineVariant = Palette.NightHairline,
+    error = Palette.Coral,
+    onError = Palette.NightBase,
+)
+
+private val DappleShapes = Shapes(
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(36.dp),
+)
+
+@Composable
+fun DappleTheme(mode: ThemeMode, content: @Composable () -> Unit) {
+    val dark = when (mode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+    MaterialTheme(
+        colorScheme = if (dark) DarkColors else LightColors,
+        typography = DappleTypography,
+        shapes = DappleShapes,
+        content = content,
+    )
+}
