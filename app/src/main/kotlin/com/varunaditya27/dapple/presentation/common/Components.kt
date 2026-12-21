@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.common
 
+import com.varunaditya27.dapple.core.design.sheen
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -111,7 +112,7 @@ fun EntryRow(
         shape = RoundedCornerShape(24.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Row(Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.Top) {
+        Row(Modifier.sheen().padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.Top) {
             Box(
                 Modifier
                     .flies("orb-${entry.id}")

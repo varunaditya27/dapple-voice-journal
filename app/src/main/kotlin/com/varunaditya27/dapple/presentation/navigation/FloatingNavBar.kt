@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.navigation
 
+import com.varunaditya27.dapple.core.design.sheen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandHorizontally
@@ -64,7 +65,7 @@ fun FloatingNavBar(items: List<NavItem>, currentRoute: String?, onSelect: (Strin
             shadowElevation = 12.dp,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            Row(Modifier.padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.sheen().padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 items.forEach { item ->
                     val selected = item.route == currentRoute
                     val ink by animateColorAsState(

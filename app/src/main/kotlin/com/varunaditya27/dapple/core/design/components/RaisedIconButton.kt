@@ -1,5 +1,7 @@
 package com.varunaditya27.dapple.core.design.components
 
+import androidx.compose.foundation.layout.fillMaxSize
+import com.varunaditya27.dapple.core.design.sheen
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -34,7 +36,7 @@ fun RaisedIconButton(
         shadowElevation = 4.dp,
         modifier = modifier.size(size),
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().sheen(), contentAlignment = Alignment.Center) {
             Crossfade(icon, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(), label = "icon") { shown ->
                 Icon(
                     shown,

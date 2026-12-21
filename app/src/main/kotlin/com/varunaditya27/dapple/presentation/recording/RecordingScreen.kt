@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.recording
 
+import com.varunaditya27.dapple.core.design.DappleButton
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -192,7 +193,7 @@ private fun SavedPanel(interrupted: Boolean, onDone: () -> Unit) {
     Spacer(Modifier.height(8.dp))
     Text(stringResource(R.string.record_saved_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(32.dp))
-    Button(onClick = onDone) { Text(stringResource(R.string.record_done)) }
+    DappleButton(onClick = onDone) { Text(stringResource(R.string.record_done)) }
 }
 
 @Composable
@@ -210,7 +211,7 @@ private fun FailedPanel(reason: FailureReason, onClose: () -> Unit) {
         style = MaterialTheme.typography.titleMedium,
     )
     Spacer(Modifier.height(24.dp))
-    Button(onClick = onClose) { Text(stringResource(R.string.fail_close)) }
+    DappleButton(onClick = onClose) { Text(stringResource(R.string.fail_close)) }
 }
 
 @Composable

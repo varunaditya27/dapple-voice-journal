@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.lock
 
+import com.varunaditya27.dapple.core.design.DappleButton
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,6 +51,6 @@ fun LockScreen(onUnlocked: () -> Unit) {
         val lockedLabel = stringResource(R.string.lock_screen_title)
         BrandLockup(Modifier.semantics(mergeDescendants = true) { contentDescription = lockedLabel })
         Spacer(Modifier.height(40.dp))
-        Button(onClick = { ask() }) { Text(stringResource(R.string.lock_unlock)) }
+        DappleButton(onClick = { ask() }) { Text(stringResource(R.string.lock_unlock)) }
     }
 }

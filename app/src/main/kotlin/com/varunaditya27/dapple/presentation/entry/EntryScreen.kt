@@ -1,5 +1,7 @@
 package com.varunaditya27.dapple.presentation.entry
 
+import com.varunaditya27.dapple.core.design.DappleButton
+import com.varunaditya27.dapple.core.design.sheen
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -175,7 +177,7 @@ fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (S
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = {
+                        DappleButton(onClick = {
                             vm.saveTranscript(draft)
                             editing = false
                             viewingRevision = null
@@ -290,5 +292,5 @@ private fun Page(editing: Boolean = false, content: @Composable () -> Unit) {
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(if (editing) 2.dp else 1.dp, if (editing) Palette.Flame else MaterialTheme.colorScheme.outlineVariant),
-    ) { Box(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) { content() } }
+    ) { Box(Modifier.sheen().padding(horizontal = 20.dp, vertical = 18.dp)) { content() } }
 }

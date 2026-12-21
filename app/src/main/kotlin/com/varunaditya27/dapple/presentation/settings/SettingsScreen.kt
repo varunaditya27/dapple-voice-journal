@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.settings
 
+import com.varunaditya27.dapple.core.design.sheen
 import android.text.format.Formatter
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -241,7 +242,7 @@ private fun Section(title: Int, content: @Composable () -> Unit) {
             shadowElevation = 3.dp,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
+            Column(Modifier.fillMaxWidth().sheen().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
         }
     }
 }

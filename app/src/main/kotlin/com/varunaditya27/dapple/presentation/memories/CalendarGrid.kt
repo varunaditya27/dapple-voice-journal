@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.memories
 
+import com.varunaditya27.dapple.core.design.sheen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,7 +60,7 @@ fun CalendarGrid(
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-    Column(Modifier.padding(horizontal = 8.dp, vertical = 12.dp)) {
+    Column(Modifier.sheen().padding(horizontal = 8.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             IconButton(onClick = { onShift(-1) }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(R.string.month_previous)) }
             Text(

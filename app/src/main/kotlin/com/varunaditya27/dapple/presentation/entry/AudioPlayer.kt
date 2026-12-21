@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.entry
 
+import com.varunaditya27.dapple.core.design.sheen
 import android.net.Uri
 import com.varunaditya27.dapple.core.design.hourColors
 import com.varunaditya27.dapple.core.design.flies
@@ -129,7 +130,7 @@ fun AudioPlayer(file: File, durationMs: Long, autoplay: Boolean, orbKey: String,
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 6.dp,
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.sheen().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             val (orbFrom, orbTo) = hourColors(hour)
             val toggleLabel = stringResource(if (playing) R.string.pause else R.string.play)
             Box(

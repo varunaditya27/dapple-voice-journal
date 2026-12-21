@@ -32,7 +32,7 @@ fun DappleGround(modifier: Modifier = Modifier, content: @Composable () -> Unit)
     val sky = remember { hourColors(LocalTime.now().hour).first }
     val tint = sky.copy(alpha = if (dark) 0.16f else 0.5f)
     Box(
-        modifier.background(base).background(Brush.verticalGradient(0f to tint, 0.45f to Color.Transparent)),
+        modifier.background(base).cornerGlow(dark).background(Brush.verticalGradient(0f to tint, 0.45f to Color.Transparent)).grain(dark),
         content = { CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) { content() } },
     )
 }
