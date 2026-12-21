@@ -1,135 +1,70 @@
-# Brand and UI Specification — Dapple V1
+<div align="center">
 
-## 1. Brand identity
+# Design
 
-**Name:** Dapple  
-**Tagline:** Little moments, kept close.  
-**Brand phrase:** Keep the little things.
+The brand, the colours, the type and how the screens behave.
 
-Dapple is warm, sunny, gentle, playful and personal. It should feel like a beautiful, well-loved journal in a modern Android form: bright and inviting, but not childish or cluttered.
+</div>
 
-The two supplied reference boards are required visual references:
-- `design-references/dapple-brand-board.png`
-- `design-references/dapple-ui-system.png`
+## Brand
 
-Use them to guide the logo, palette, illustration style, component character and atmosphere. They are mood and system references, not a requirement to copy every mockup or its sample text.
+Dapple is warm, sunny and personal, like a well-loved paper journal. Two reference boards in [`design-references/`](../design-references) set the direction: [`dapple-brand-board.png`](../design-references/dapple-brand-board.png) and [`dapple-ui-system.png`](../design-references/dapple-ui-system.png). The app follows them closely: the mark, the palette, the illustrations, the empty states, the record controls, the waveform and the player.
 
-## 2. Logo and icon
+The brand phrase is "Keep the little things." The tagline is "Little moments, kept close."
 
-The selected logo concept is **Dapple / sunlit pages**: a warm yellow sun form combined with coral, page-like shapes. It should suggest a small book or pages catching sunlight.
+## Logo
 
-- Use the selected Dapple mark from the reference boards as the primary direction.
-- The app icon uses the mark alone, centred in a soft rounded-square container.
-- Wordmark uses an expressive editorial serif.
-- The mark must remain legible at launcher-icon size.
-- Do not substitute the unselected monogram or three-blob cluster concepts.
-- Do not redraw the logo as a generic microphone: the brand mark represents memories/pages, while the microphone is an interaction icon.
+The mark is a yellow sun behind two coral pages, the larger one open like a book. It stands for memories, not for a microphone. The microphone is only a control.
 
-## 3. Colour palette
+The mark in this repository was traced from the brand board, so its shapes match it. [`assets/brand/dapple-mark.svg`](../assets/brand/dapple-mark.svg) is the vector with gradients. [`assets/brand/dapple-mark.png`](../assets/brand/dapple-mark.png) carries the board's watercolour texture and is used for the launcher icon and the lock screen. The wordmark is Lora Bold.
 
-Use the refined palette shown in the second supplied reference board as the current visual source of truth. The earlier board's palette is superseded where values differ.
+## Colour
 
-| Token | Hex | Intended use |
+| Name | Hex | Use |
 |---|---|---|
-| Vanilla | `#FFF6E8` | Main warm background |
-| Paper | `#FFFBF3` | Elevated surfaces and cards |
-| Butter | `#FFD978` | Sunny highlights and secondary emphasis |
-| Peach | `#FFC9AE` | Soft surfaces and supporting accents |
-| Coral | `#ED967E` | Primary recording/action accent |
+| Vanilla | `#FFF6E8` | Background |
+| Paper | `#FFFBF3` | Cards and raised controls |
+| Butter | `#FFD978` | Sunlit highlights, selected tab |
+| Peach | `#FFC9AE` | Soft fills and the halo around the record button |
+| Coral | `#ED967E` | Waveform |
 | Apricot | `#F5AA80` | Supporting warm accent |
-| Poppy | `#E97867` | Stronger coral/action state |
-| Sage | `#B9D9B5` | Botanical secondary accent |
-| Lilac | `#D9C8EF` | Occasional soft secondary accent |
-| Cocoa | `#51413C` | Primary text and dark outlines |
+| Poppy | `#E97867` | Record button, play button, glyphs on cream controls |
+| Sage | `#B9D9B5` | Occasional green |
+| Lilac | `#D9C8EF` | Occasional soft accent |
+| Cocoa | `#51413C` | Text |
 
-Use colours intentionally. Do not make every card a different pastel. Vanilla/Paper should dominate; Coral/Poppy should make primary actions unmistakable; Butter should provide sunshine accents; Sage and Lilac should be occasional supporting colours. Ensure text contrast and accessible states.
+Two additions of our own. **Coral Ink** `#A8472F` is the accent for text and buttons on Vanilla, because Coral on Vanilla reaches only 2.2 to 1. **Cocoa Soft** `#6B5B55` is for secondary text.
 
-## 4. Typography
+Decided: glyphs on the coral record and play buttons are white, as on the board. White on Poppy reaches about 2.9 to 1, below the 3 to 1 target for icons, so every control also has a text label for screen readers and a distinct shape for each state.
 
-The reference direction specifies:
-- **Display/headings:** Recoleta or Lora.
-- **UI/body:** Nunito or Quicksand.
-- **Metadata/timestamps:** IBM Plex Mono.
+## Type
 
-Use available, properly licensed font files. If the exact named font cannot be bundled, choose the closest available alternative in the same role and document the substitution. Do not silently use an unrelated default font.
+| Role | Font |
+|---|---|
+| Headings, titles, empty states | Lora (italic for titles in empty states and for "Tap to record") |
+| Interface and transcripts | Nunito |
+| Times, durations, the timer | IBM Plex Mono |
 
-Typography should be expressive in headings but highly readable in transcripts and controls. Use tabular numerals for timers and durations.
+All three are open-licence fonts bundled in the app. Licences are in [`third_party/fonts`](../third_party/fonts).
 
-## 5. Visual language
+## Controls
 
-- Bright, warm and sunlit rather than muted or corporate.
-- Soft organic shapes, botanical details and occasional small illustrations.
-- Rounded surfaces with restrained depth and subtle tonal separation.
-- Friendly line icons with consistent stroke weight.
-- Warm, tactile visual atmosphere; avoid heavy textures that reduce legibility.
-- Strong hierarchy and generous breathing room.
-- Use decorative illustrations selectively, especially for empty states and brand moments.
-- Avoid generic dashboard grids, excessive cards, noisy gradients, neon colours, purple-dominant palettes and unnecessary explanatory copy.
+- **Record button.** A coral disc with a white ring and a peach halo. A microphone when idle, a white square when recording. The halo pulses while recording, unless the phone asks for reduced motion.
+- **Raised buttons.** Pause and discard are cream circles with a soft shadow and a Poppy glyph.
+- **Waveform.** Rounded bars from the real microphone level, faded toward the edges.
+- **Player.** A cream pill with a coral play button, bars drawn from the recording, a thin progress line with a knob, and the time. Tapping or dragging the bars seeks.
+- **List rows.** A small coral play button, the title, the time and length in mono, and a preview.
 
-The UI should be minimal even when the brand artwork is expressive.
+## Empty states
 
-## 6. Core component direction
+Three illustrations, cut from the UI board: an open book for "No memories yet.", a sleeping cat for "Transcribing…" and after saving, and photographs for "Nothing here." on a search with no results. Titles are in italic Lora, centred.
 
-### Recording control
-- Large, prominent circular or softly rounded control.
-- Coral/Poppy primary treatment.
-- Clear idle, recording, paused and stopping states.
-- Real waveform derived from microphone input, not a decorative random animation.
-- Large elapsed timer.
-- Haptic feedback on start and stop.
-- Accessible labels and touch targets.
+The board is small, so the illustrations are enlarged copies and look soft on a large screen. Replace them with the original artwork when it exists.
 
-### Entry row/card
-- Clear title and local timestamp.
-- Duration and small playback affordance.
-- Optional small visual thumbnail/illustration only where it adds value.
-- Compact transcript preview.
-- Overflow menu for secondary actions.
-- Avoid making every entry visually heavy.
+## Motion and touch
 
-### Audio player
-- Clear play/pause action.
-- Waveform or progress track.
-- Current position/duration.
-- Seek interaction with accessible controls.
+Motion is short and never delays an action. Recording gives a light vibration on start and stop. Targets are at least 48 dp. Reduced motion stops the pulse.
 
-### Empty states
-Use warm, concise language and restrained illustrations. Examples of intent:
-- No memories: encourage the first recording without pressure.
-- Transcribing: explain that the voice is being turned into text.
-- No search results: suggest changing the search/date, without blame.
+## Themes and access
 
-## 7. Motion and interaction
-
-- Recording button transitions should communicate state clearly.
-- Waveform responds to actual audio input.
-- Use subtle fades and short movement for navigation and entry appearance.
-- Avoid long, decorative animations that delay actions.
-- Respect Android reduced-motion/accessibility preferences.
-- Haptics are purposeful, not constant.
-- Preserve one-handed usability and generous touch targets.
-
-## 8. Themes and accessibility
-
-- Light theme is the default and follows the warm palette.
-- Dark theme must be separately art-directed using warm dark surfaces and readable warm text; do not simply invert colours.
-- Support system theme selection.
-- Maintain accessible contrast, scalable text, content descriptions and screen-reader semantics.
-- Do not communicate recording/transcription state by colour alone.
-- Respect font scaling and reduced-motion settings.
-
-## 9. Reference-board interpretation
-
-The first reference board establishes:
-- Dapple wordmark and sunlit-pages logo concept.
-- “Keep the little things.” as a brand essence phrase.
-- Warm palette and serif/sans/mono typography roles.
-- Android home concept, icon, archive metaphor and recording/player component direction.
-
-The second reference board establishes:
-- “Little moments, kept close.” as the primary tagline.
-- Refined palette values, including Poppy, Sage and Cocoa.
-- Logo/icon variants and the selected warm editorial illustration atmosphere.
-- Recording button states, waveform, audio player and empty-state illustration direction.
-
-Where the boards show illustrative personal names, dates or sample entry content, treat those as mock content only. Do not hard-code them into the product.
+Light is the default. Dark is separately designed with warm dark surfaces and the same accents. System, Light and Dark are chosen in Settings. State is never shown by colour alone. Text scales with the phone's font size.

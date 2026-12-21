@@ -1,299 +1,141 @@
-# Engineering, Data and Acceptance Specification — Dapple V1
-
-## 1. Platform and architecture
-
-Native Android application:
-- Kotlin.
-- Jetpack Compose with customised Material 3.
-- MVVM and repository pattern.
-- Room/SQLite.
-- DataStore for preferences.
-- Android MediaRecorder for capture.
-- Android Media3 for playback.
-- WorkManager for persistent deferred work and retries.
-- A microphone foreground service for ongoing recording.
-- SQLite FTS5 for local full-text search.
-- Android BiometricPrompt for optional app lock.
-- Jetpack Glance for the home-screen widget.
-- Manual dependency wiring initially; no DI framework required for V1.
-
-Use one Android application module with clear package boundaries. Do not create unnecessary modules or infrastructure.
-
-Initial minimum SDK: API 26, subject to dependency validation. Target the latest stable Android SDK available at implementation time.
-
-## 2. Suggested package boundaries
-
-- `core/design`: theme, tokens, reusable UI components and motion.
-- `core/time`: timestamp and timezone utilities.
-- `core/audio`: shared audio primitives.
-- `data/local`: Room database, entities, DAOs and migrations.
-- `data/audio`: file storage and audio metadata.
-- `data/transcription`: local engine integration and job persistence.
-- `data/search`: FTS indexing and queries.
-- `data/export`: archive import/export and validation.
-- `data/repository`: repository implementations.
-- `domain`: models, repository contracts and use cases.
-- `recording`: recording manager, foreground service and state.
-- `presentation`: navigation, Home, Recording, Memories, Entry, Search and Settings.
-
-The UI must not directly access Room DAOs or manipulate audio files.
-
-## 3. Data model
-
-Minimum persistent concepts:
-
-### JournalEntry
-- Stable UUID.
-- Optional/editable title.
-- Lifecycle status.
-- Created and updated UTC timestamps.
-- Recording start/end UTC timestamps.
-- Original timezone ID and UTC offset.
-- Original local calendar date.
-- Language (`en` for V1).
-- Soft-delete state and deletion timestamp.
-- Schema version.
-
-### AudioAsset
-- Stable ID and owning entry ID.
-- Relative path inside app-private storage.
-- MIME/container and codec metadata.
-- Duration in milliseconds.
-- File size.
-- Optional SHA-256 checksum.
-- Integrity/availability status.
-
-### TranscriptRevision
-- Stable ID and owning entry ID.
-- Monotonically increasing revision number.
-- Text.
-- Whether it is the original machine transcription.
-- Creation timestamp.
-- Engine/model metadata for original transcription.
-- User edits must create a new revision; never overwrite the original.
-
-### EntryEvent
-- Stable event ID and entry ID.
-- Event type.
-- UTC occurrence timestamp.
-- Small structured details payload where necessary.
-
-Use explicit foreign keys, indices and database transactions. Preserve deleted records in Trash. Audio is stored as files, never as SQLite BLOBs.
-
-## 4. Timekeeping
-
-- Store event timestamps as UTC epoch milliseconds or an equivalent unambiguous UTC representation.
-- Store the IANA timezone ID and UTC offset observed at capture.
-- Preserve the original local date/time context even if the device timezone later changes.
-- Use a monotonic clock for elapsed recording duration.
-- Never calculate duration by subtracting wall-clock timestamps.
-- Editing an entry must not change its original capture timestamp.
-- Multiple entries on the same local date are expected and remain independent.
-
-## 5. Audio capture and lifecycle
-
-Use AAC audio in an M4A container, subject to device compatibility testing.
-
-Store audio in app-private internal storage. Use a temporary file while recording, then finalise, validate and move it to its permanent unique-ID path. Commit the entry/audio metadata only after the file is safely finalised. Use recoverable draft metadata so an interrupted recording can be detected after process death or restart.
-
-The recording subsystem must be shared by the in-app control and widget.
-
-Recording states:
-- Idle
-- Preparing
-- Recording
-- Paused
-- Finalising
-- Saved
-- Failed
+<div align="center">
 
-Transcription states:
-- Pending
-- Processing
-- Completed
-- Failed
-- Retry pending
+# Engineering
 
-Do not conflate recording state with transcription state.
+How Dapple is built, why, and how to run it.
 
-### Lifecycle and interruption requirements
+</div>
 
-- Recording continues while the screen is locked or the app is backgrounded when Android permits it.
-- Use a microphone foreground service with the correct service type and permissions for supported Android versions.
-- Start recording from an allowed, user-initiated foreground interaction.
-- Show a persistent notification while recording.
-- Handle calls, audio focus changes, permission revocation, low storage and recorder errors.
-- On interruption, preserve the valid captured portion and make its status clear.
-- Do not promise recovery of audio that Android or hardware never committed; recover every valid temporary file that can be safely recovered.
-- Never attempt to bypass Android background microphone restrictions.
+## Stack
 
-## 6. Local transcription
+| Part | Choice |
+|---|---|
+| Language and UI | Kotlin 2.5.0, Jetpack Compose (BOM 2026.12.00), Material 3 |
+| Build | Android Gradle Plugin 9.5.3, Gradle 9.7.0, JDK 17, KSP 2.3.16 |
+| Android levels | minSdk 26, targetSdk 37, compileSdk 37.1 |
+| Database | Room 2.8.5 on the bundled SQLite driver (`androidx.sqlite` 2.7.1) |
+| Audio playback | Media3 ExoPlayer 1.11.2 |
+| Background work | WorkManager 2.12.0 |
+| Widget | Glance 1.2.0 |
+| Lock | AndroidX Biometric 1.4.0 |
+| Settings | DataStore 1.3.0 |
+| Archive | kotlinx.serialization 1.13.0, zip4j 2.12.0 |
+| Speech to text | whisper.cpp v1.9.6 as a git submodule, built with CMake 3.31.6 and NDK 29.0.14206865 |
+| Native targets | `arm64-v8a` and `x86_64` |
 
-Use whisper.cpp as the initial local inference implementation behind a `TranscriptionEngine` abstraction.
+There is one Gradle module, `app`. Dependency injection is a hand-written container (`AppContainer`) because the app has few services and one process.
 
-Benchmark `tiny.en` and `base.en` on the target device using representative English recordings. Select the model based on measured transcription quality, latency, RAM, battery and thermal behaviour. Keep the selected model available locally from installation; first-run internet download must not be required.
+<p align="center"><img src="diagrams/tech-stack.png" alt="The Dapple tech stack: Jetpack Compose, Kotlin, SQLite, Android and whisper.cpp on the phone, with Gradle building it" width="100%"></p>
 
-Requirements:
-- No remote ASR.
-- No network access.
-- Inference never runs on the main thread.
-- Persist job state and retry after recoverable failure/restart.
-- Save original transcript as immutable revision 1.
-- Retain audio after success or failure.
-- Generate an editable title with simple deterministic local processing; no LLM dependency.
-- Process jobs serially initially to limit resource pressure.
+## Layers
 
-WorkManager is for durable deferred processing/retry, not a guarantee of immediate execution. Start immediate post-recording processing through an appropriate in-process/background execution path and persist enough state to resume safely.
+<p align="center"><img src="diagrams/architecture-layers.svg" alt="Dapple architecture in five layers: presentation, domain, data, engines and platform" width="100%"></p>
 
-## 7. Search
+Packages under `com.varunaditya27.dapple`:
 
-Use SQLite FTS5 for local transcript search.
+| Package | Holds |
+|---|---|
+| `core` | Theme, components, time helpers |
+| `domain` | Models and repository interfaces, with no Android types |
+| `data` | Room, repositories, audio files, search, transcription, archive export and import, settings |
+| `recording` | The recording state machine, the foreground service, the audio recorder |
+| `security` | The app lock |
+| `presentation` | One package per screen, each with its view model |
+| `widget` | The Glance widget |
 
-- Index current transcript text.
-- Update the index transactionally when a user creates a new transcript revision.
-- Exclude trashed entries from normal results.
-- Support phrase and multi-term queries.
-- Return snippets and entry IDs.
-- No remote search, embeddings or vector database.
-
-## 8. Storage, trash and integrity
-
-Suggested internal layout:
-
-`files/archive/audio/YYYY/MM/<entry-id>.m4a`
-
-Temporary recordings live in a separate temporary directory and are reconciled at startup.
-
-Deletion is soft deletion:
-- Hide from normal archive and search.
-- Retain database records, transcript revisions and audio.
-- Restore without changing original capture metadata.
-- Permanent deletion removes associated files and records only after explicit user confirmation.
-- Empty Trash is explicit and irreversible.
-
-Provide an integrity check for missing audio, orphaned files, broken references and checksum mismatches. Provide a storage-usage view.
-
-## 9. Export and interchange format
-
-Define a documented, versioned Personal Archive Interchange Format (PAIF). It is an export contract, not a dependency on NovaAI.
-
-A complete export contains:
-- `manifest.json`
-- `entries.jsonl`
-- Per-entry transcript revision data (or equivalent fully documented representation).
-- Original audio files.
-- README/schema documentation.
-- File checksums and export metadata.
-
-Export must preserve stable IDs, timestamps, timezone context, original transcripts, edited revisions and audio references.
-
-Support JSON and JSONL as machine-readable representations and Markdown as a human-readable representation. Package complete exports as a user-selected archive file. Use Android's Storage Access Framework for user-controlled destinations.
-
-An export must be validated before reporting success. Import support must validate schema version, IDs, paths and checksums before accepting data. Do not silently overwrite existing entries.
-
-Future NovaAI ingestion must be able to retain provenance from each derived memory to its source entry. Dapple itself does not perform AI memory extraction in V1.
-
-## 10. Privacy and offline guarantees
-
-- Do not request the INTERNET permission.
-- No accounts, remote APIs, cloud sync, analytics, advertising or telemetry.
-- No automatic cloud backup.
-- Explicitly configure Android backup behaviour so private archive data is not unintentionally uploaded through device backup.
-- Audio remains in app-private storage.
-- Optional biometric lock uses Android BiometricPrompt; do not store biometric credentials.
-- Provide user-initiated export and optional encrypted archive export.
-- Explain that uninstalling or losing the device can destroy local data unless the user has exported a backup.
-- No location, contacts, camera or unrelated permissions.
-
-## 11. Home-screen widget
-
-Use Jetpack Glance. The widget is a quick-entry point, not a separate recording implementation.
-
-- Provide a clear quick-record action.
-- Launch a compliant, user-visible recording flow.
-- Reuse the shared RecordingManager/service and state.
-- Reflect active recording state where platform/widget update limits permit.
-- Respect foreground-service launch restrictions, especially on Android 14+.
-- Test on the target device and current Android versions.
-
-## 12. Biometric lock
-
-- Optional and disabled until configured by the user.
-- Use Android BiometricPrompt and supported device credential fallback.
-- Configurable relock timeout.
-- Do not implement custom biometric storage.
-- Handle unavailable biometrics and authentication cancellation gracefully.
-- Protect app UI access; do not claim that this encrypts files at rest unless file/database encryption is separately implemented and verified.
-
-## 13. Permissions
-
-Request only what is required:
-- `RECORD_AUDIO`.
-- Foreground-service permissions required by the target SDK and microphone service type.
-- Notification permission where required by Android version and notification behaviour.
-
-Do not request broad storage, location, contacts, camera or internet access. Use app-private storage and the Storage Access Framework for user-selected export destinations.
-
-## 14. Reliability and acceptance criteria
-
-### Recording
-- Start/stop works through tap interaction.
-- Pause/resume works.
-- Multiple independent recordings per day work.
-- Audio is finalised, validated and playable.
-- Screen lock and app backgrounding are handled.
-- Calls and audio interruptions are handled gracefully.
-- Valid interrupted recordings are recoverable.
-- Duration uses monotonic timing.
-- Transcription failure never loses audio.
-
-### Transcription
-- Works in airplane mode, including first launch/model availability.
-- Starts automatically after audio is saved.
-- Runs off the main thread.
-- Jobs survive app process restart and can retry.
-- Original transcript is immutable.
-- Edits create revisions.
-- Titles are editable and have a fallback.
-
-### Archive and search
-- Newest-first timeline and date grouping work.
-- Multiple entries per day remain separate.
-- Calendar date navigation works.
-- Playback and transcript detail work.
-- Offline full-text search and date filtering work.
-- Trash restore and permanent deletion work as specified.
-
-### Widget and biometric
-- Widget launches the same recording lifecycle.
-- No unauthorised background recording is attempted.
-- Optional biometric lock and timeout work.
-- Recording state is clearly communicated.
-
-### Data and privacy
-- Database migrations preserve existing data.
-- Export includes all referenced audio and transcript revisions.
-- Checksums and manifest validate.
-- IDs and timestamp context survive export/import.
-- No network permission or network dependency exists.
-- Android backup behaviour is explicitly configured.
-- No unrelated permissions are requested.
-
-### Quality
-- No normal-flow crashes in recording, playback, transcription or archive browsing.
-- Large archives remain responsive.
-- No blocking inference on the main thread.
-- Light, dark and system themes work.
-- Accessibility, font scaling and reduced-motion settings are respected.
-- Storage failures and permission revocation have clear recovery paths.
-
-## 15. Implementation order
-
-1. Project foundation, theme, navigation, Room schema and storage.
-2. Recording lifecycle, foreground service, file finalisation, timestamps and recovery.
-3. Local transcription, persistent jobs, transcript revisions and title generation.
-4. Timeline, detail, playback, calendar, search and Trash.
-5. Widget, biometric lock, export/import and integrity validation.
-6. Accessibility, themes, animation, performance and device testing.
-
-Do not start with AI features or visual polish that depends on unproven recording behaviour. First prove that Dapple can reliably capture and preserve audio.
+## Data
+
+<p align="center"><img src="diagrams/data-model.svg" alt="Dapple database tables around the entries table" width="100%"></p>
+
+- Every memory has a random UUID that never changes. It is the identity used in the database, on disk and in exports.
+- Times are stored as UTC milliseconds plus the IANA zone name, the UTC offset and the local date at the time of recording. A memory keeps its original day even if the phone later changes zone.
+- The first transcript is revision 1 and is never changed. An edit adds a higher revision. The current text is the highest one.
+- Deleting moves an entry to Trash by setting `deletedAt`. Only "Delete forever" removes rows and files.
+
+### Search
+
+Search uses SQLite FTS5, a built-in full-text index. The index table `entry_fts` is created by raw SQL when the database is first made, because Room does not model virtual tables. SQL triggers keep it in step when a revision is added, a title changes or an entry is deleted. The phone's own SQLite may lack FTS5, so the app ships SQLite through the bundled driver.
+
+A query is turned into FTS5 syntax by `FtsQuery`: words are joined with AND, quoted phrases are kept, the last word matches as a prefix, and operator characters typed by the user are neutralised so they cannot break the query.
+
+## Recording
+
+<p align="center"><img src="diagrams/recording-to-transcript.svg" alt="Nine steps from tapping record to a saved transcript, with a failure branch" width="100%"></p>
+
+- `MediaRecorder` writes AAC in an ADTS stream to `archive/tmp/<id>.aac`. ADTS is chosen because every frame stands alone, so a file cut off by a crash still plays. An MP4 container is only valid once it is closed.
+- On stop, the stream is copied without re-encoding into an M4A file with `MediaExtractor` and `MediaMuxer`, hashed with SHA-256, and moved atomically to `archive/audio/YYYY/MM/<id>.m4a`.
+- Audio is 44.1 kHz mono at about 64 kbps. Whisper receives a 16 kHz copy made when transcribing. The original is never replaced.
+- `RecordingManager` is a state machine: Idle, Preparing, Recording, Paused, Finalising, Saved, Failed. It checks free space before starting. The elapsed time uses a monotonic clock, and pauses are left out of the audio.
+- `RecordingService` is a foreground service of type microphone. It holds audio focus, and a phone call pauses the recording. The notification has Pause, Stop and Discard.
+- Drafts are rows in `recording_drafts`. On the next launch, any draft left by a crash is committed as an `INTERRUPTED` memory.
+
+## Transcription
+
+- `PcmDecoder` decodes the M4A with `MediaCodec`. A streaming windowed-sinc `Resampler` converts 44.1 kHz to 16 kHz as it goes, so a long recording never sits in memory as one array.
+- `WhisperEngine` calls whisper.cpp through a small JNI bridge. Samples cross as a direct `ByteBuffer` of floats and the text returns as UTF-8 bytes.
+- whisper.cpp is built with `GGML_BACKEND_DL` and `GGML_CPU_ALL_VARIANTS`, so the fastest CPU variant for the phone is picked at run time. For this the APK uses legacy native library packaging (`useLegacyPackaging = true`), which keeps the libraries as files that can be opened by name.
+- `TranscriptionCoordinator` runs jobs one at a time and keeps the queue in the database. A failed job waits 30 seconds, then longer, for up to 3 attempts. A missing model fails at once with a clear message. `TranscriptionWorker` is the WorkManager entry point that restarts the queue after the process dies.
+- `TranscriptCleaner` removes bracketed sound tags such as `[BLANK_AUDIO]`. `TitleGenerator` takes the first sentence, drops leading filler words and keeps at most eight words.
+- Models are read from `Android/data/com.varunaditya27.dapple/files/models/ggml-<model>.bin`. Development pushes them with adb. The release build will bundle the chosen one.
+
+## Archive format
+
+The export is a zip with a documented layout called PAIF, version 1. The same description ships inside every archive as `README.md`; its source is [`app/src/main/res/raw/paif_readme.md`](../app/src/main/res/raw/paif_readme.md).
+
+- `manifest.json` lists the SHA-256 and size of every other file.
+- `entries.jsonl` has one memory per line.
+- `transcripts/<id>.json` holds all revisions of a memory.
+- `audio/<id>.m4a` is the original recording.
+- `markdown/` has a readable copy of each memory.
+
+A password is optional and uses AES-256 through zip4j. Export re-reads the finished zip and checks every file against the manifest before it reports success. Import checks the format version, the path of every file, every UUID and every checksum. It skips memories that already exist and never overwrites one. "Check the archive" in Settings reports missing or damaged audio, memories without audio and files that belong to nothing.
+
+## Privacy
+
+- Four permissions: record audio, foreground service, foreground service microphone, and notifications. There is no internet permission.
+- Android's cloud backup of the app is turned off. The user exports a zip instead.
+- The lock asks for a fingerprint, face or screen lock when the app opens, or after a delay of 0, 1, 5 or 15 minutes. It does not encrypt files. Device credentials are accepted on Android 11 and newer. The recording screen is left out of the lock so a recording in progress is not interrupted.
+
+## Build and run
+
+Needs JDK 17, the Android SDK with platform 37.1, NDK 29.0.14206865 and CMake 3.31.6.
+
+```bash
+git clone --recurse-submodules git@github.com:varunaditya27/dapple-voice-journal.git
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
+./gradlew :app:lintDebug
+```
+
+Instrumented tests run on a device or emulator with `./gradlew :app:connectedDebugAndroidTest`. They uninstall the app first, so never run them on a phone that holds real memories or pushed models.
+
+For transcription in a debug build, push a model:
+
+```bash
+adb push ggml-tiny.en.bin /sdcard/Android/data/com.varunaditya27.dapple/files/models/
+```
+
+## Verification
+
+Run on a OnePlus phone with Android 16 and on an Android 15 emulator, December 2026.
+
+| Area | Result |
+|---|---|
+| Unit tests | 35 pass |
+| Instrumented tests | 20 pass on the emulator: repository, job queue, archive round trip, password, tampering, unsafe paths |
+| Lint | 0 errors, 3 warnings |
+| Recording, pause, stop | Pass on the phone. Files are valid AAC at 44.1 kHz |
+| Crash recovery | Pass. A recording killed mid-way came back as interrupted and played |
+| Discard | Pass. No file, draft or service left behind |
+| Transcription | Pass on the phone with `tiny.en`, about 2.5 s for 9 to 15 s of speech |
+| Playback, search, calendar, Trash, transcript edit | Pass on the phone |
+| Import through the file picker | Pass on the emulator |
+| Release build with R8 | Installs and opens on the emulator |
+
+Not yet checked on a device: unlocking with a fingerprint, exporting through the file picker, how the widget looks on the home screen, `tiny.en` against `base.en` on real speech, very large font sizes, and recording through phone calls beyond the audio focus path.
+
+## Known limits
+
+- Illustrations are enlarged from a small reference board and look soft on large screens.
+- The bar waveform in the player is computed when a memory opens and is skipped for recordings over 15 minutes.
+- Whisper decides what a word is. Names and unusual words will sometimes be wrong, which is why transcripts can be edited.

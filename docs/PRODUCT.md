@@ -1,166 +1,73 @@
-# Product Requirements — Dapple V1
+<div align="center">
 
-## 1. Product intent
+# Product
 
-Dapple is a minimal, friendly, offline-first Android journaling application whose primary interaction is voice capture. It preserves everyday thoughts, ideas, experiences and reflections as independent, timestamped entries.
+What Dapple is, what each screen does, and what is left out of version 1.
 
-Dapple is not a productivity tracker, social network, chatbot or sophisticated AI journal. Capture should be effortless and should never create guilt or obligations.
+</div>
 
-### Product principles
+## Purpose
 
-- Voice-first; typing is only a fallback for correcting or editing text.
-- Save the original audio before transcription.
-- Automatically transcribe each completed recording on-device.
-- Keep separate recordings as separate entries, including multiple entries on one day.
-- Preserve original data and make the archive portable.
-- Keep the interface calm, bright, friendly and uncomplicated.
+Dapple is a voice journal for Android. You tap record, talk, tap stop, and carry on. The recording is saved first, then turned into text on the phone in the background. Every recording is its own memory with its own date and time.
 
-## 2. Fixed V1 decisions
+It is not a habit tracker, a social app or a chatbot. Nothing in it should make you feel behind.
+
+## Decided for version 1
 
 | Area | Decision |
 |---|---|
-| Product name | Dapple |
-| Tagline | Little moments, kept close. |
-| Brand phrase | Keep the little things. |
-| Platform | Native Android |
-| Connectivity | Fully offline; no network permission or network dependency |
-| Capture language | English |
-| Recording interaction | Tap to start; tap to stop |
-| Recording controls | Pause and resume are supported |
-| Transcription | Automatically starts after audio is safely saved |
-| Transcription engine | Bundled, local Whisper implementation; benchmark `tiny.en` and `base.en` |
-| Titles | Simple deterministic title derived from transcript; editable |
-| Failed transcription title | Date/time-based fallback |
-| Archive | Chronological timeline, newest first |
-| Calendar | Secondary browsing mode |
-| Search | Local keyword and phrase search |
-| Biometric lock | Optional |
-| Deletion | Move to recoverable Trash |
-| Home-screen widget | Included in V1; quick recording entry point |
-| Backup | User-initiated archive export; no automatic cloud backup |
-| AI features | No chat, summaries, mood analysis or semantic search in V1 |
-| Future interoperability | Versioned, documented export format suitable for NovaAI ingestion |
+| Name and tagline | Dapple. Little moments, kept close. |
+| Platform | Android 8.0 and newer, native |
+| Network | None. The app has no internet permission |
+| Language | English |
+| Recording | Tap to start, tap to stop, pause and resume |
+| Discarding | Available while recording, always behind a confirmation |
+| Transcription | Starts by itself once the audio is safely saved. Runs on the phone with Whisper |
+| Titles | Taken from the first sentence of the transcript. Editable. A date and time title if transcription fails |
+| Archive | Newest first, grouped by day. A calendar is a second way in |
+| Search | Words and quoted phrases, with a date filter |
+| Lock | Optional. Fingerprint, face or screen lock |
+| Deleting | Goes to Trash. Nothing is removed by a timer |
+| Widget | One tap opens the app and starts recording |
+| Backup | You export a zip when you want one. A password is optional |
+| AI features | None in version 1 |
 
-## 3. Main navigation and screens
+Deferred: which Whisper model ships inside the release build. Both `tiny.en` and `base.en` work today and are chosen in Settings. The winner is bundled once it has been compared on real speech.
 
-Use three primary destinations:
+## Screens
 
-1. **Home** — greeting, date, prominent record action and recent memories.
-2. **Memories** — chronological archive, date grouping and calendar access.
-3. **Search** — local transcript search and date filtering.
+Three places in the bottom bar: **Home**, **Memories** and **Search**. Settings sits behind the small gear on Home.
 
-Settings are reached through a small settings affordance, not a fourth primary destination.
+**Home.** A greeting, today's date, one large record button and the last few memories. A name is shown only if you type one in Settings. No streaks, no statistics.
 
-### Home
+**Recording.** A large timer, a waveform drawn from the real microphone level, and three controls: discard, stop, pause. A notification stays up while recording, so it can continue with the screen off. When you stop, the screen says the memory is saved and that words are on the way.
 
-- Show a friendly greeting and current local date.
-- Provide one obvious, large recording action.
-- Show a small recent-memories section.
-- Provide access to the archive and settings.
-- Do not hard-code a person's name. If a display name is supported, it must be locally configurable and optional.
-- Avoid dashboards, statistics-heavy layouts, streaks and motivational prompts.
+**Memories.** One row per recording with a title, the time, the length and a line of the transcript or its state. The calendar icon jumps to a date.
 
-### Recording
+**Memory.** The title (tap to edit), the player, and the transcript. Editing the transcript creates a new revision and keeps the original. The memory can be moved to Trash from here.
 
-- One tap starts recording; another tap stops it.
-- Pause and resume are available but secondary.
-- Show elapsed time and a waveform based on actual microphone amplitude.
-- Show an obvious recording state and persistent Android notification.
-- Allow the user to leave the screen while recording continues, subject to Android's foreground-service rules.
-- Discarding an active recording requires explicit confirmation.
-- After stopping, show a saved/processing state. Saving must not wait for transcription.
+**Search.** Matches are highlighted inside the transcript text. A date picker narrows the results.
 
-### Archive
+**Trash.** Restore, delete forever, or empty the whole Trash. Both deleting actions ask first and say they cannot be undone.
 
-- Default to a newest-first chronological timeline.
-- Group entries by local calendar date.
-- Keep every recording as an independent entry.
-- Each row shows title, local time, duration and a short transcript preview or transcription state.
-- Calendar browsing is an alternate way to jump to a date, not the default home of the archive.
+**Settings.** Theme, optional name, lock and its delay, speech model and its status, retry for failed transcripts, storage used, export, import, an archive check, Trash and a privacy note.
 
-### Entry detail
+## From tap to transcript
 
-Show:
-- Editable title.
-- Full current transcript.
-- Original audio playback.
-- Original recording date/time and duration.
-- Transcription status.
-- Access to transcript revision history.
-- Delete action that moves the entry to Trash.
+1. Tap record on Home, or on the widget.
+2. A draft is written to the database with the start time, time zone and UTC offset.
+3. The recording service captures audio. The timer uses a clock that ignores changes to the phone's date.
+4. Stop. The audio is sealed into a file, checked and stored. The memory appears in Memories at once.
+5. A transcription job is queued. It survives the app being closed or the phone restarting.
+6. When it finishes, the original transcript is stored as revision 1, indexed for search, and a title is made.
+7. If it fails, the audio is untouched and Retry appears.
 
-The original transcription must remain distinguishable from the current user-edited transcript.
+Saving never waits for transcription.
 
-### Search
+## The widget
 
-- Search transcript text locally.
-- Support ordinary words, multiple terms and quoted phrases.
-- Show matching snippets and navigate to the source entry.
-- Support date filtering.
-- No embeddings, remote search or vector database.
+The widget shows a record button. Tapping it opens Dapple and starts a recording from a visible screen, because Android does not allow an app to start microphone recording from the background. While recording, the widget shows "Recording" and opens the recording screen.
 
-### Trash
+## Left out of version 1
 
-- Deleted entries disappear from the regular archive and search results.
-- Keep entry metadata, transcript revisions and audio recoverable.
-- Allow restore, permanent deletion and explicit empty-trash.
-- Permanent deletion must clearly warn that it cannot be undone.
-- Do not permanently delete entries merely because a timer elapsed. Retention policy must be user-visible and must not silently destroy data.
-
-### Settings
-
-Keep settings small. Include:
-- Theme: system, light or dark.
-- Optional biometric lock and timeout.
-- Storage usage.
-- Transcription model/status and retry for failed jobs.
-- Export/backup.
-- Trash management.
-- Privacy/about information.
-
-## 4. Recording and transcription user flow
-
-1. User taps Record from Home or the widget.
-2. Dapple creates a draft with a stable unique ID and records start time, timezone and UTC offset.
-3. Audio recording begins through the shared recording subsystem.
-4. Timer uses a monotonic clock; wall-clock timestamps are stored separately.
-5. User taps Stop.
-6. Dapple finalises the audio file, validates it and commits the audio asset and entry metadata.
-7. The saved entry appears in the archive immediately.
-8. A persistent local transcription job runs automatically.
-9. On success, save the original transcript as revision 1, index it for search and generate a simple editable title.
-10. On failure, retain the audio, mark transcription failed and expose Retry. Use a date/time title until transcription succeeds.
-
-Transcription must never be on the critical path for saving a recording.
-
-## 5. Titles and text editing
-
-- Generate a concise, content-relevant title using deterministic local text processing.
-- Do not require an LLM.
-- Do not rewrite, summarise or stylistically polish the transcript.
-- Titles are editable.
-- User transcript edits create a new revision; never overwrite the original transcript.
-- The current transcript is searchable. Original transcript search may be included if it can be implemented without confusing results.
-
-## 6. Widget
-
-The V1 home-screen widget provides a compact quick-record action. It must invoke the same recording manager and lifecycle as the main application. It must not implement a second recorder.
-
-The widget should:
-- Launch the app into recording or a compliant recording confirmation flow.
-- Reflect active recording state where supported.
-- Respect Android background microphone and foreground-service restrictions.
-- Never attempt silent or unauthorised background recording.
-
-## 7. Out of scope
-
-- Cloud synchronisation or accounts.
-- Remote transcription or any mandatory internet access.
-- AI chatbot, AI summaries or automatic life-story generation.
-- Mood or sentiment detection.
-- Location tracking.
-- Social sharing, collaboration or followers.
-- Streaks, points, reminders to journal or guilt-based engagement.
-- Complex mandatory tags/categories/templates.
-- Semantic search, embeddings and vector databases.
-- Multi-device synchronisation.
+Accounts, cloud sync, sharing, remote transcription, chat, summaries, mood detection, location, reminders, tags, templates, semantic search and syncing between devices.
