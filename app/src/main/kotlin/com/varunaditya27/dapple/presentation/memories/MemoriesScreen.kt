@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.varunaditya27.dapple.R
+import com.varunaditya27.dapple.presentation.navigation.LocalBarInset
 import com.varunaditya27.dapple.presentation.common.EmptyState
 import com.varunaditya27.dapple.presentation.common.EntryRow
 import com.varunaditya27.dapple.presentation.common.LocalSnackbar
@@ -78,7 +79,7 @@ fun MemoriesScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
                     LazyColumn(
                         Modifier.fillMaxSize(),
                         state = listState,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 4.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 4.dp + LocalBarInset.current),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         loaded.forEach { group ->

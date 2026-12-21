@@ -39,6 +39,7 @@ import com.varunaditya27.dapple.core.design.components.RecordButton
 import com.varunaditya27.dapple.core.design.components.RecordButtonMode
 import com.varunaditya27.dapple.data.AppSettings
 import com.varunaditya27.dapple.presentation.common.EntryRow
+import com.varunaditya27.dapple.presentation.navigation.LocalBarInset
 import com.varunaditya27.dapple.presentation.common.Illustration
 import com.varunaditya27.dapple.recording.RecordingService
 import com.varunaditya27.dapple.recording.RecordingState
@@ -73,7 +74,7 @@ fun HomeScreen(
     val today = LocalDate.now()
     val todays = recent.filter { it.entry.localDate == today }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp + LocalBarInset.current)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource(R.drawable.brand_mark), contentDescription = null, modifier = Modifier.height(30.dp))
             Spacer(Modifier.weight(1f))

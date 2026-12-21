@@ -7,6 +7,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
@@ -28,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -68,6 +72,8 @@ object Routes {
     fun record(confirmDiscard: Boolean = false) = "record?confirmDiscard=$confirmDiscard"
     fun entry(id: String, play: Boolean = false) = "entry/$id?play=$play"
 }
+
+private val BAR_HEIGHT = 100.dp
 
 private data class Tab(val route: String, val label: Int, val icon: ImageVector)
 
@@ -122,8 +128,18 @@ fun DappleApp(pendingAction: String?, onActionHandled: () -> Unit) {
                 }
             },
         ) { padding ->
-            SharedTransitionLayout(Modifier.padding(padding)) {
-              CompositionLocalProvider(LocalSharedTransition provides this) {
+            val showBar = tabs.any { it.route == route }
+            val layoutDir = LocalLayoutDirection.current
+            val barInset = if (showBar) BAR_HEIGHT + padding.calculateBottomPadding() else 0.dp
+            SharedTransitionLayout(
+                Modifier.padding(
+                    start = padding.calculateStartPadding(layoutDir),
+                    top = padding.calculateTopPadding(),
+                    end = padding.calculateEndPadding(layoutDir),
+                    bottom = if (showBar) 0.dp else padding.calculateBottomPadding(),
+                ),
+            ) {
+              CompositionLocalProvider(LocalSharedTransition provides this, LocalBarInset provides barInset) {
             NavHost(
                 nav,
                 startDestination = Routes.HOME,

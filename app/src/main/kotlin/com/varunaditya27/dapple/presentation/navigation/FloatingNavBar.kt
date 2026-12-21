@@ -33,14 +33,31 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.remember
+import java.time.LocalTime
+import com.varunaditya27.dapple.core.design.Palette
+import com.varunaditya27.dapple.core.design.hourColors
 import androidx.compose.ui.unit.dp
+
+/** Space the floating bar covers at the bottom, so lists can scroll under it and still end clear of it. */
+val LocalBarInset = compositionLocalOf { 0.dp }
 
 class NavItem(val route: String, val label: String, val icon: ImageVector)
 
 /** A rounded bar that floats above the screen edge. The current place is a butter pill that carries its name. */
 @Composable
 fun FloatingNavBar(items: List<NavItem>, currentRoute: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 28.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+    val ground = MaterialTheme.colorScheme.background
+    val hourTint = remember { hourColors(LocalTime.now().hour) }
+    Box(
+        modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(0f to Color.Transparent, 0.4f to ground.copy(alpha = 0.95f), 1f to ground))
+            .navigationBarsPadding()
+            .padding(start = 28.dp, end = 28.dp, top = 28.dp, bottom = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
         Surface(
             shape = RoundedCornerShape(32.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -51,19 +68,24 @@ fun FloatingNavBar(items: List<NavItem>, currentRoute: String?, onSelect: (Strin
                 items.forEach { item ->
                     val selected = item.route == currentRoute
                     val ink by animateColorAsState(
-                        if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        if (selected) Palette.Cocoa else MaterialTheme.colorScheme.onSurfaceVariant,
                         MaterialTheme.motionScheme.defaultEffectsSpec(),
                         label = "ink",
                     )
-                    val fill by animateColorAsState(
-                        if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                    val fillStart by animateColorAsState(
+                        if (selected) hourTint.first else hourTint.first.copy(alpha = 0f),
                         MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        label = "fill",
+                        label = "fillStart",
+                    )
+                    val fillEnd by animateColorAsState(
+                        if (selected) hourTint.second else hourTint.second.copy(alpha = 0f),
+                        MaterialTheme.motionScheme.defaultEffectsSpec(),
+                        label = "fillEnd",
                     )
                     Row(
                         Modifier
                             .clip(RoundedCornerShape(26.dp))
-                            .background(fill)
+                            .background(Brush.horizontalGradient(listOf(fillStart, fillEnd)))
                             .clickable(onClickLabel = item.label) { onSelect(item.route) }
                             .semantics(mergeDescendants = true) { role = Role.Tab; this.selected = selected; contentDescription = item.label }
                             .padding(horizontal = 16.dp, vertical = 13.dp),

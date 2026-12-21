@@ -68,7 +68,7 @@ fun TrashScreen(onBack: () -> Unit) {
     val list = entries.orEmpty()
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(top = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.trash_title), style = MaterialTheme.typography.headlineLarge)
