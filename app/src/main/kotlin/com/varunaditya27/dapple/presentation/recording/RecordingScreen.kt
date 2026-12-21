@@ -77,6 +77,7 @@ fun RecordingScreen(confirmDiscardOnOpen: Boolean, onClose: () -> Unit) {
     }
 
     Box(Modifier.fillMaxSize()) {
+        Bloom(Modifier.fillMaxSize())
         Column(
             Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -254,5 +255,24 @@ private fun LightBurst(modifier: Modifier = Modifier) {
             val colour = if (i % 3 == 0) Palette.Poppy else if (i % 3 == 1) Palette.Apricot else Palette.Butter
             drawCircle(colour.copy(alpha = (1f - p * p)), (3f + 4f * (1f - p)) * density, at)
         }
+    }
+}
+
+/** Starting to record sends a wash of orange out from where the disc was, then lets it clear. */
+@Composable
+private fun Bloom(modifier: Modifier = Modifier) {
+    val still = com.varunaditya27.dapple.core.design.components.rememberReducedMotion()
+    val spread = remember { androidx.compose.animation.core.Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) { if (!still) spread.animateTo(1f, tween(1000, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    androidx.compose.foundation.Canvas(modifier) {
+        val p = spread.value
+        val origin = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.66f)
+        val radius = kotlin.math.hypot(size.width, size.height) * p
+        val alpha = 0.85f * (1f - p)
+        drawCircle(
+            androidx.compose.ui.graphics.Brush.radialGradient(listOf(Palette.Flame.copy(alpha = alpha), Palette.Peach.copy(alpha = alpha * 0.6f), androidx.compose.ui.graphics.Color.Transparent), origin, radius.coerceAtLeast(1f)),
+            radius,
+            origin,
+        )
     }
 }
