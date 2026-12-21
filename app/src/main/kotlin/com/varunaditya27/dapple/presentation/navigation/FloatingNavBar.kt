@@ -82,8 +82,8 @@ fun FloatingNavBar(items: List<NavItem>, currentRoute: String?, onSelect: (Strin
         ) {
             val spots = remember { mutableStateMapOf<String, Pair<Float, Float>>() }
             val target = spots[currentRoute]
-            val pillX by animateFloatAsState(target?.first ?: 0f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "pillX")
-            val pillW by animateFloatAsState(target?.second ?: 0f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "pillW")
+            val pillX by animateFloatAsState(target?.first ?: 0f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "pillX")
+            val pillW by animateFloatAsState(target?.second ?: 0f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "pillW")
             Box(Modifier.sheen()) {
                 if (target != null) {
                     Box(
