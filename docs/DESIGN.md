@@ -8,7 +8,7 @@ The brand, the colours, the type and how the screens behave.
 
 ## Brand
 
-Dapple is warm, sunny and personal, like a well-loved paper journal. Two reference boards in [`design-references/`](../design-references) set the direction: [`dapple-brand-board.png`](../design-references/dapple-brand-board.png) and [`dapple-ui-system.png`](../design-references/dapple-ui-system.png). The app follows them closely: the mark, the palette, the illustrations, the empty states, the record controls, the waveform and the player.
+Dapple is warm, sunny and personal, like a well-loved paper journal. Two reference boards, a brand board and a UI system board, set the direction. They are kept locally and are not in the repository. The app follows them closely: the mark, the palette, the illustrations, the empty states, the record controls, the waveform and the player.
 
 The brand phrase is "Keep the little things." The tagline is "Little moments, kept close."
 
@@ -16,7 +16,7 @@ The brand phrase is "Keep the little things." The tagline is "Little moments, ke
 
 The mark is a yellow sun behind three coral pages, like a book opening in sunlight. It stands for memories, not for a microphone. The microphone is only a control.
 
-The artwork comes from [`design-references/images.png`](../design-references/images.png), a sheet with the mark, the mark with the wordmark, and three illustrations. The brand assets are cut from it:
+The artwork comes from a supplied sheet, kept locally, with the mark, the mark with the wordmark, and three illustrations. The brand assets are cut from it:
 
 - [`assets/brand/dapple-mark.svg`](../assets/brand/dapple-mark.svg) is a vector trace with gradients, used for the monochrome and notification icons.
 - [`assets/brand/dapple-mark.png`](../assets/brand/dapple-mark.png) is the original artwork, used for the launcher icon.

@@ -12,3 +12,6 @@ captures/
 *.keystore
 *.jks
 .server.pid
+
+# Local reference boards, not shared
+design-references/

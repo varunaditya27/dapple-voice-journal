@@ -39,7 +39,7 @@ Version 1 is built and runs on a phone with Android 16. The speech model that sh
 - [Design](docs/DESIGN.md): brand, colour, type and controls.
 - [Engineering](docs/ENGINEERING.md): stack, data, recording, transcription, archive, build and verification.
 - [Glossary](docs/glossary.md): the technical words, in plain language.
-- [Brand assets](assets/brand): the mark and the banner. The reference boards are in [design-references](design-references).
+- [Brand assets](assets/brand): the mark and the banner.
 
 ## Contributing
 
