@@ -136,6 +136,5 @@ Not yet checked on a device: unlocking with a fingerprint, exporting through the
 
 ## Known limits
 
-- Illustrations are enlarged from a small reference board and look soft on large screens.
 - The bar waveform in the player is computed when a memory opens and is skipped for recordings over 15 minutes.
 - Whisper decides what a word is. Names and unusual words will sometimes be wrong, which is why transcripts can be edited.

@@ -14,9 +14,13 @@ The brand phrase is "Keep the little things." The tagline is "Little moments, ke
 
 ## Logo
 
-The mark is a yellow sun behind two coral pages, the larger one open like a book. It stands for memories, not for a microphone. The microphone is only a control.
+The mark is a yellow sun behind three coral pages, like a book opening in sunlight. It stands for memories, not for a microphone. The microphone is only a control.
 
-The mark in this repository was traced from the brand board, so its shapes match it. [`assets/brand/dapple-mark.svg`](../assets/brand/dapple-mark.svg) is the vector with gradients. [`assets/brand/dapple-mark.png`](../assets/brand/dapple-mark.png) carries the board's watercolour texture and is used for the launcher icon and the lock screen. The wordmark is Lora Bold.
+The artwork comes from [`design-references/images.png`](../design-references/images.png), a sheet with the mark, the mark with the wordmark, and three illustrations. The brand assets are cut from it:
+
+- [`assets/brand/dapple-mark.svg`](../assets/brand/dapple-mark.svg) is a vector trace with gradients, used for the monochrome and notification icons.
+- [`assets/brand/dapple-mark.png`](../assets/brand/dapple-mark.png) is the original artwork, used for the launcher icon.
+- [`assets/brand/dapple-lockup.png`](../assets/brand/dapple-lockup.png) is the mark with the "Dapple" wordmark and its yellow stroke, used on the lock screen. A second copy with a cream wordmark is used in dark mode.
 
 ## Colour
 
@@ -59,9 +63,7 @@ All three are open-licence fonts bundled in the app. Licences are in [`third_par
 
 ## Empty states
 
-Three illustrations, cut from the UI board: an open book for "No memories yet.", a sleeping cat for "Transcribing…" and after saving, and photographs for "Nothing here." on a search with no results. Titles are in italic Lora, centred.
-
-The board is small, so the illustrations are enlarged copies and look soft on a large screen. Replace them with the original artwork when it exists.
+Three illustrations from the same sheet: an open book for "No memories yet.", a sleeping cat for "Transcribing…" and after saving, and photographs for "Nothing here." on a search with no results. Titles are in italic Lora, centred. The edges of each cut-out were cleaned so they sit on both the light and the dark background.
 
 ## Motion and touch
 
