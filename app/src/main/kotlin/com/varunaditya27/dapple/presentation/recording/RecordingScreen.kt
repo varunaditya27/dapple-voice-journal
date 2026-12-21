@@ -1,6 +1,7 @@
 package com.varunaditya27.dapple.presentation.recording
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.AlertDialog
@@ -63,67 +65,83 @@ fun RecordingScreen(confirmDiscardOnOpen: Boolean, onClose: () -> Unit) {
         if (state !is RecordingState.Idle) sawActivity = true else if (sawActivity) onClose()
     }
 
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        when (val s = state) {
-            is RecordingState.Saved -> SavedPanel(s.interrupted) { vm.acknowledge() }
-            is RecordingState.Failed -> FailedPanel(s.reason) { vm.acknowledge() }
-            else -> {
-                val elapsed = when (s) {
-                    is RecordingState.Recording -> s.elapsedMs
-                    is RecordingState.Paused -> s.elapsedMs
-                    else -> 0L
-                }
-                val paused = s is RecordingState.Paused
-                val busy = s is RecordingState.Idle || s is RecordingState.Preparing || s is RecordingState.Finalising
-                Text(
-                    stringResource(
-                        when {
-                            s is RecordingState.Idle || s is RecordingState.Preparing -> R.string.record_status_preparing
-                            s is RecordingState.Finalising -> R.string.record_status_saving
-                            paused -> R.string.record_status_paused
-                            else -> R.string.record_status_recording
-                        },
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(8.dp))
-                val elapsedLabel = stringResource(R.string.record_elapsed)
-                Text(
-                    formatDuration(elapsed),
-                    style = DappleText.Timer,
-                    modifier = Modifier.semantics {
-                        contentDescription = elapsedLabel
-                        stateDescription = formatDuration(elapsed)
-                    },
-                )
-                Spacer(Modifier.height(24.dp))
-                Waveform(levels, Palette.Coral)
-                Spacer(Modifier.height(40.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RaisedIconButton(Icons.Outlined.DeleteOutline, stringResource(R.string.record_discard), onClick = { askDiscard = true }, enabled = !busy)
-                    RecordButton(
-                        mode = if (busy) RecordButtonMode.Busy else RecordButtonMode.Recording,
-                        label = stringResource(R.string.record_stop),
-                        onClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            vm.stop()
-                        },
-                        size = 132.dp,
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            when (val s = state) {
+                is RecordingState.Saved -> SavedPanel(s.interrupted) { vm.acknowledge() }
+                is RecordingState.Failed -> FailedPanel(s.reason) { vm.acknowledge() }
+                else -> {
+                    val elapsed = when (s) {
+                        is RecordingState.Recording -> s.elapsedMs
+                        is RecordingState.Paused -> s.elapsedMs
+                        else -> 0L
+                    }
+                    val paused = s is RecordingState.Paused
+                    val busy = s is RecordingState.Idle || s is RecordingState.Preparing || s is RecordingState.Finalising
+                    Text(
+                        stringResource(
+                            when {
+                                s is RecordingState.Idle || s is RecordingState.Preparing -> R.string.record_status_preparing
+                                s is RecordingState.Finalising -> R.string.record_status_saving
+                                paused -> R.string.record_status_paused
+                                else -> R.string.record_status_recording
+                            },
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    RaisedIconButton(
-                        if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                        stringResource(if (paused) R.string.record_resume else R.string.record_pause),
-                        onClick = { if (paused) vm.resume() else vm.pause() },
-                        enabled = !busy,
+                    Spacer(Modifier.height(8.dp))
+                    val elapsedLabel = stringResource(R.string.record_elapsed)
+                    Text(
+                        formatDuration(elapsed),
+                        style = DappleText.Timer,
+                        modifier = Modifier.semantics {
+                            contentDescription = elapsedLabel
+                            stateDescription = formatDuration(elapsed)
+                        },
                     )
+                    Spacer(Modifier.height(24.dp))
+                    Waveform(levels, Palette.Coral)
+                    Spacer(Modifier.height(40.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RaisedIconButton(
+                            if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                            stringResource(if (paused) R.string.record_resume else R.string.record_pause),
+                            onClick = { if (paused) vm.resume() else vm.pause() },
+                            enabled = !busy,
+                        )
+                        RecordButton(
+                            mode = if (busy) RecordButtonMode.Busy else RecordButtonMode.Recording,
+                            label = stringResource(if (paused) R.string.record_status_paused else R.string.record_status_recording),
+                            onClick = null,
+                            size = 132.dp,
+                        )
+                        RaisedIconButton(
+                            Icons.Rounded.Stop,
+                            stringResource(R.string.record_stop),
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                vm.stop()
+                            },
+                            enabled = !busy,
+                        )
+                    }
                 }
             }
         }
+    if (state is RecordingState.Recording || state is RecordingState.Paused) {
+        RaisedIconButton(
+            Icons.Outlined.DeleteOutline,
+            stringResource(R.string.record_discard),
+            onClick = { askDiscard = true },
+            modifier = Modifier.align(Alignment.TopEnd).padding(16.dp),
+            size = 48.dp,
+        )
+    }
     }
 
     if (askDiscard && state.let { it is RecordingState.Recording || it is RecordingState.Paused }) {

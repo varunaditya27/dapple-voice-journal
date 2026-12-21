@@ -125,7 +125,7 @@ fun AudioPlayer(file: File, durationMs: Long, autoplay: Boolean, modifier: Modif
             FilledIconButton(
                 onClick = { if (playing) player.pause() else player.play() },
                 Modifier.size(52.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(containerColor = Palette.Poppy, contentColor = Color.White),
+                colors = IconButtonDefaults.filledIconButtonColors(containerColor = Palette.Flame, contentColor = Color.White),
             ) {
                 Icon(
                     if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
@@ -154,8 +154,8 @@ fun AudioPlayer(file: File, durationMs: Long, autoplay: Boolean, modifier: Modif
 
 @Composable
 private fun Scrubber(peaks: List<Float>?, fraction: Float, onSeek: (Float) -> Unit, modifier: Modifier = Modifier) {
-    val played = Palette.Poppy
-    val rest = Palette.Poppy.copy(alpha = 0.35f)
+    val played = Palette.Flame
+    val rest = Palette.Flame.copy(alpha = 0.35f)
     Canvas(
         modifier
             .height(52.dp)

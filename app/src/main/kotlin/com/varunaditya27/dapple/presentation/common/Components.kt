@@ -103,7 +103,7 @@ fun EntryRow(
                 Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(Palette.Poppy)
+                    .background(Palette.Flame)
                     .clickable(onClick = onPlay)
                     .semantics { role = Role.Button; contentDescription = playLabel },
                 contentAlignment = Alignment.Center,

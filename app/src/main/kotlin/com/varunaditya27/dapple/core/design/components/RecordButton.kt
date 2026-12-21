@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -41,7 +44,7 @@ enum class RecordButtonMode { Idle, Recording, Busy }
 fun RecordButton(
     mode: RecordButtonMode,
     label: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     size: Dp = 168.dp,
 ) {
@@ -63,26 +66,45 @@ fun RecordButton(
                 .size(size)
                 .scale(pulse * 1.08f)
                 .clip(CircleShape)
-                .background(Palette.Peach.copy(alpha = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) 0.2f else 0.55f)),
+                .background(Color(0xFFFB9B73).copy(alpha = 0.18f))
+                .border(3.dp, Color(0xFFFB9B73).copy(alpha = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) 0.6f else 0.9f), CircleShape),
         )
         Box(
             Modifier
-                .size(size * 0.84f)
+                .size(size * 0.93f)
                 .clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Palette.Poppy, Color(0xFFE2644F))))
+                .background(Brush.radialGradient(listOf(Palette.FlameLight, Palette.Flame)))
                 .border(3.dp, Palette.Paper, CircleShape)
                 .semantics {
                     contentDescription = label
-                    role = Role.Button
+                    if (onClick != null) role = Role.Button
                 }
-                .clickable(enabled = mode != RecordButtonMode.Busy, onClick = onClick),
+                .clickable(enabled = onClick != null && mode != RecordButtonMode.Busy, onClick = { onClick?.invoke() }),
             contentAlignment = Alignment.Center,
         ) {
             when (mode) {
                 RecordButtonMode.Idle -> Icon(Icons.Filled.Mic, null, Modifier.size(size * 0.36f), tint = Color.White)
-                RecordButtonMode.Recording -> Icon(Icons.Filled.Stop, null, Modifier.size(size * 0.36f), tint = Color.White)
+                RecordButtonMode.Recording -> WaveGlyph(Modifier.size(size * 0.4f))
                 RecordButtonMode.Busy -> CircularProgressIndicator(Modifier.size(size * 0.3f), color = Color.White, strokeWidth = 3.dp)
             }
+        }
+    }
+}
+
+/** The brand board's recording glyph: seven white bars, tallest in the middle. */
+@Composable
+private fun WaveGlyph(modifier: Modifier) {
+    Canvas(modifier) {
+        val heights = floatArrayOf(0.3f, 0.55f, 0.8f, 1f, 0.8f, 0.55f, 0.3f)
+        val slot = size.width / heights.size
+        val bar = slot * 0.64f
+        heights.forEachIndexed { i, h ->
+            drawRoundRect(
+                Color.White,
+                Offset(i * slot + (slot - bar) / 2, size.height * (1 - h) / 2),
+                Size(bar, size.height * h),
+                CornerRadius(bar / 2),
+            )
         }
     }
 }

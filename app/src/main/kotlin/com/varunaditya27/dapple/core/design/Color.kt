@@ -14,6 +14,12 @@ object Palette {
     val Lilac = Color(0xFFD9C8EF)
     val Cocoa = Color(0xFF51413C)
 
+    // Sampled from the controls on the brand board, which are stronger than the Poppy swatch.
+    val Flame = Color(0xFFF57D51)
+    val FlameDeep = Color(0xFFE96D47)
+    val FlameLight = Color(0xFFF1895F)
+    val CreamControl = Color(0xFFFBE7CF)
+
     // Coral is too light for small text on Vanilla (2.2:1); this darker ink reaches 5.4:1.
     val CoralInk = Color(0xFFA8472F)
     val CocoaSoft = Color(0xFF6B5B55)

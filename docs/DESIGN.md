@@ -28,14 +28,16 @@ The mark in this repository was traced from the brand board, so its shapes match
 | Peach | `#FFC9AE` | Soft fills and the halo around the record button |
 | Coral | `#ED967E` | Waveform |
 | Apricot | `#F5AA80` | Supporting warm accent |
-| Poppy | `#E97867` | Record button, play button, glyphs on cream controls |
+| Poppy | `#E97867` | Accents that are not controls |
 | Sage | `#B9D9B5` | Occasional green |
 | Lilac | `#D9C8EF` | Occasional soft accent |
 | Cocoa | `#51413C` | Text |
 
 Two additions of our own. **Coral Ink** `#A8472F` is the accent for text and buttons on Vanilla, because Coral on Vanilla reaches only 2.2 to 1. **Cocoa Soft** `#6B5B55` is for secondary text.
 
-Decided: glyphs on the coral record and play buttons are white, as on the board. White on Poppy reaches about 2.9 to 1, below the 3 to 1 target for icons, so every control also has a text label for screen readers and a distinct shape for each state.
+The controls on the board are a stronger orange than the Poppy swatch, so the app samples them: **Flame** `#F57D51` for the record disc and play buttons, **Flame Deep** `#E96D47` for glyphs on cream controls, and a cream control face `#FBE7CF`.
+
+Decided: glyphs on the orange record and play buttons are white, as on the board. White on Flame reaches about 2.6 to 1, below the 3 to 1 target for icons, so every control also has a text label for screen readers and a distinct shape for each state.
 
 ## Type
 
@@ -49,11 +51,11 @@ All three are open-licence fonts bundled in the app. Licences are in [`third_par
 
 ## Controls
 
-- **Record button.** A coral disc with a white ring and a peach halo. A microphone when idle, a white square when recording. The halo pulses while recording, unless the phone asks for reduced motion.
-- **Raised buttons.** Pause and discard are cream circles with a soft shadow and a Poppy glyph.
+- **Record button.** An orange disc with a white ring and a thin peach ring. A microphone when idle, the board's white waveform glyph while recording. The ring pulses while recording, unless the phone asks for reduced motion.
+- **Raised buttons.** Pause and stop sit either side of the recording disc as cream circles with a soft shadow and an orange glyph; stop is a rounded square. Discard is the same button in the top corner.
 - **Waveform.** Rounded bars from the real microphone level, faded toward the edges.
-- **Player.** A cream pill with a coral play button, bars drawn from the recording, a thin progress line with a knob, and the time. Tapping or dragging the bars seeks.
-- **List rows.** A small coral play button, the title, the time and length in mono, and a preview.
+- **Player.** A cream pill with an orange play button, bars drawn from the recording, a thin progress line with a knob, and the time. Tapping or dragging the bars seeks.
+- **List rows.** A small orange play button, the title, the time and length in mono, and a preview.
 
 ## Empty states
 
