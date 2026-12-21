@@ -82,6 +82,9 @@ interface JournalDao {
     @Query("SELECT * FROM transcription_jobs WHERE state = 'PENDING' OR (state = 'RETRY_PENDING' AND updatedAt <= :now) ORDER BY updatedAt LIMIT 1")
     suspend fun nextRunnableJob(now: Long): TranscriptionJobEntity?
 
+    @Query("SELECT COUNT(*) FROM transcription_jobs WHERE state = 'FAILED'")
+    fun observeFailedJobCount(): Flow<Int>
+
     @Query("SELECT COUNT(*) FROM transcription_jobs WHERE state = 'RETRY_PENDING'")
     suspend fun retryPendingCount(): Int
 

@@ -10,6 +10,15 @@ import kotlinx.coroutines.launch
 import com.varunaditya27.dapple.data.SettingsStore
 import com.varunaditya27.dapple.data.audio.AudioFinalizer
 import com.varunaditya27.dapple.data.audio.AudioStorage
+import com.varunaditya27.dapple.data.export.ArchiveExporter
+import com.varunaditya27.dapple.data.export.ArchiveImporter
+import com.varunaditya27.dapple.data.export.IntegrityChecker
+import com.varunaditya27.dapple.security.AppLock
+import com.varunaditya27.dapple.recording.isActive
+import com.varunaditya27.dapple.widget.DappleWidget
+import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import com.varunaditya27.dapple.data.local.DappleDatabase
 import com.varunaditya27.dapple.data.repository.EntryRepositoryImpl
 import com.varunaditya27.dapple.data.repository.RecordingRepository
@@ -31,6 +40,12 @@ class AppContainer(private val context: Context) {
     val database: DappleDatabase by lazy { DappleDatabase.build(context) }
     val entries: EntryRepository by lazy { EntryRepositoryImpl(database, storage) }
     val search: SearchRepository by lazy { SearchRepositoryImpl(database) }
+    val appLock = AppLock(SystemClock::elapsedRealtime)
+    val exporter: ArchiveExporter by lazy {
+        ArchiveExporter(context, database, storage, context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty())
+    }
+    val importer: ArchiveImporter by lazy { ArchiveImporter(context, database, storage) }
+    val integrity: IntegrityChecker by lazy { IntegrityChecker(database, storage) }
     val whisper = WhisperEngine(context)
     val transcription: TranscriptionCoordinator by lazy {
         TranscriptionCoordinator(
@@ -66,6 +81,10 @@ class DappleApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        // The widget shows "Recording" while a recording is active.
+        container.appScope.launch {
+            container.recording.state.map { it.isActive }.distinctUntilChanged().collect { DappleWidget().updateAll(this@DappleApplication) }
+        }
         container.appScope.launch(Dispatchers.IO) {
             container.recordings.recoverDrafts()
             container.transcription.resumeAfterRestart()

@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.navigation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
@@ -16,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,7 +40,11 @@ import com.varunaditya27.dapple.presentation.common.LocalSnackbar
 import com.varunaditya27.dapple.presentation.entry.EntryScreen
 import com.varunaditya27.dapple.presentation.home.HomeScreen
 import com.varunaditya27.dapple.presentation.memories.MemoriesScreen
+import com.varunaditya27.dapple.presentation.home.rememberRecordStarter
+import com.varunaditya27.dapple.presentation.lock.LockScreen
 import com.varunaditya27.dapple.presentation.recording.RecordingScreen
+import com.varunaditya27.dapple.recording.RecordingService
+import com.varunaditya27.dapple.recording.isActive
 import com.varunaditya27.dapple.presentation.search.SearchScreen
 import com.varunaditya27.dapple.presentation.settings.SettingsScreen
 import com.varunaditya27.dapple.presentation.trash.TrashScreen
@@ -76,8 +82,18 @@ fun DappleApp(pendingAction: String?, onActionHandled: () -> Unit) {
     val trashedMessage = stringResource(R.string.moved_to_trash)
     val undoLabel = stringResource(R.string.undo)
 
+    val context = LocalContext.current
+    val locked by container.appLock.locked.collectAsState()
+    val startRecording = rememberRecordStarter {
+        RecordingService.start(context)
+        nav.navigate(Routes.record()) { launchSingleTop = true }
+    }
+
     LaunchedEffect(pendingAction) {
         when (pendingAction) {
+            MainActivity.ACTION_START_RECORDING -> {
+                if (container.recording.state.value.isActive) nav.navigate(Routes.record()) { launchSingleTop = true } else startRecording()
+            }
             MainActivity.ACTION_OPEN_RECORDING -> nav.navigate(Routes.record()) { launchSingleTop = true }
             MainActivity.ACTION_CONFIRM_DISCARD -> nav.navigate(Routes.record(confirmDiscard = true)) { launchSingleTop = true }
             else -> return@LaunchedEffect
@@ -86,6 +102,7 @@ fun DappleApp(pendingAction: String?, onActionHandled: () -> Unit) {
     }
 
     CompositionLocalProvider(LocalSnackbar provides snackbar) {
+      Box {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
@@ -152,6 +169,9 @@ fun DappleApp(pendingAction: String?, onActionHandled: () -> Unit) {
                 }
             }
         }
+        // Capture stays possible while locked: the recording screen shows no memories.
+        if (locked && route != Routes.RECORD) LockScreen(container.appLock::unlock)
+      }
     }
 }
 

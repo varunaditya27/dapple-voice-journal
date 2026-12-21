@@ -61,6 +61,8 @@ class TranscriptionCoordinator(
         kick()
     }
 
+    override fun observeFailedCount() = dao.observeFailedJobCount()
+
     override suspend fun retryAllFailed() {
         dao.retryAllFailedJobs(now())
         kick()

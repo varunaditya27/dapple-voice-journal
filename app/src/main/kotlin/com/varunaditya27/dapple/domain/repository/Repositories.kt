@@ -62,6 +62,7 @@ interface TranscriptionEngine {
 }
 
 interface TranscriptionQueue {
+    fun observeFailedCount(): Flow<Int>
     suspend fun retry(entryId: String)
     suspend fun retryAllFailed()
 }
