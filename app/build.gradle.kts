@@ -7,6 +7,7 @@ plugins {
 
 android {
     namespace = "com.varunaditya27.dapple"
+    ndkVersion = "29.0.14206865"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -20,6 +21,29 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
+        externalNativeBuild {
+            cmake {
+                arguments += listOf("-DANDROID_STL=c++_shared")
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.31.6"
+        }
+    }
+
+    packaging {
+        // ggml loads its CPU backends by file path, so the libraries must be extracted to disk.
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 
     buildTypes {

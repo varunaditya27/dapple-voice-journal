@@ -14,6 +14,10 @@ import com.varunaditya27.dapple.data.local.DappleDatabase
 import com.varunaditya27.dapple.data.repository.EntryRepositoryImpl
 import com.varunaditya27.dapple.data.repository.RecordingRepository
 import com.varunaditya27.dapple.data.repository.SearchRepositoryImpl
+import com.varunaditya27.dapple.data.transcription.TranscriptionCoordinator
+import com.varunaditya27.dapple.data.transcription.TranscriptionWorker
+import com.varunaditya27.dapple.data.transcription.WhisperEngine
+import kotlinx.coroutines.flow.first
 import com.varunaditya27.dapple.domain.repository.EntryRepository
 import com.varunaditya27.dapple.domain.repository.SearchRepository
 import com.varunaditya27.dapple.recording.MediaRecorderAudioRecorder
@@ -27,7 +31,23 @@ class AppContainer(private val context: Context) {
     val database: DappleDatabase by lazy { DappleDatabase.build(context) }
     val entries: EntryRepository by lazy { EntryRepositoryImpl(database, storage) }
     val search: SearchRepository by lazy { SearchRepositoryImpl(database) }
-    val recordings: RecordingRepository by lazy { RecordingRepository(database, storage, AudioFinalizer()) }
+    val whisper = WhisperEngine(context)
+    val transcription: TranscriptionCoordinator by lazy {
+        TranscriptionCoordinator(
+            scope = appScope,
+            database = database,
+            storage = storage,
+            engine = whisper,
+            model = { settings.settings.first().whisperModel },
+            scheduleRetry = { TranscriptionWorker.ensureScheduled(context) },
+        )
+    }
+    val recordings: RecordingRepository by lazy {
+        RecordingRepository(database, storage, AudioFinalizer(), onCommitted = {
+            transcription.kick()
+            TranscriptionWorker.ensureScheduled(context)
+        })
+    }
     val recording: RecordingManager by lazy {
         RecordingManager(
             scope = appScope,
@@ -46,6 +66,9 @@ class DappleApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
-        container.appScope.launch(Dispatchers.IO) { container.recordings.recoverDrafts() }
+        container.appScope.launch(Dispatchers.IO) {
+            container.recordings.recoverDrafts()
+            container.transcription.resumeAfterRestart()
+        }
     }
 }

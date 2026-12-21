@@ -25,6 +25,7 @@ class RecordingRepository(
     private val database: DappleDatabase,
     private val storage: AudioStorage,
     private val finalizer: AudioFinalizer,
+    private val onCommitted: () -> Unit = {},
     private val now: () -> Long = System::currentTimeMillis,
 ) : RecordingStore {
     private val dao = database.journalDao()
@@ -99,6 +100,7 @@ class RecordingRepository(
             }
         }
         temp.delete()
+        onCommitted()
         return draftId
     }
 

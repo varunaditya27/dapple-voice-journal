@@ -51,3 +51,17 @@ interface RecordingStore {
 }
 
 class NothingRecordedException : Exception("The recording contains no usable audio")
+
+data class TranscriptionOutput(val text: String, val engine: String, val model: String)
+
+class ModelMissingException(val model: String) : Exception("The speech model $model is not on this phone")
+
+/** Turns a saved audio file into text. Implementations must run off the main thread. */
+interface TranscriptionEngine {
+    suspend fun transcribe(audio: File, model: String): TranscriptionOutput
+}
+
+interface TranscriptionQueue {
+    suspend fun retry(entryId: String)
+    suspend fun retryAllFailed()
+}

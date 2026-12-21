@@ -1,1 +1,1 @@
--keep class com.varunaditya27.dapple.data.transcription.WhisperContext { *; }
+-keep class com.varunaditya27.dapple.data.transcription.WhisperNative { *; }

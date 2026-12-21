@@ -78,10 +78,20 @@ interface JournalDao {
     @Query("SELECT * FROM transcription_jobs WHERE state IN ('PENDING', 'PROCESSING', 'RETRY_PENDING') ORDER BY updatedAt")
     suspend fun unfinishedJobs(): List<TranscriptionJobEntity>
 
+    /** A RETRY_PENDING job keeps its "not before" time in updatedAt, so a failed job waits out its delay. */
+    @Query("SELECT * FROM transcription_jobs WHERE state = 'PENDING' OR (state = 'RETRY_PENDING' AND updatedAt <= :now) ORDER BY updatedAt LIMIT 1")
+    suspend fun nextRunnableJob(now: Long): TranscriptionJobEntity?
+
+    @Query("SELECT COUNT(*) FROM transcription_jobs WHERE state = 'RETRY_PENDING'")
+    suspend fun retryPendingCount(): Int
+
+    @Query("UPDATE transcription_jobs SET state = 'RETRY_PENDING', attempts = 0, updatedAt = :now WHERE entryId = :entryId")
+    suspend fun requeueJob(entryId: String, now: Long)
+
     @Query("UPDATE transcription_jobs SET state = 'PENDING', updatedAt = :now WHERE state = 'PROCESSING'")
     suspend fun requeueInterruptedJobs(now: Long)
 
-    @Query("UPDATE transcription_jobs SET state = 'RETRY_PENDING', updatedAt = :now WHERE state = 'FAILED'")
+    @Query("UPDATE transcription_jobs SET state = 'RETRY_PENDING', attempts = 0, updatedAt = :now WHERE state = 'FAILED'")
     suspend fun retryAllFailedJobs(now: Long)
 
     @Query("$SUMMARY_SELECT WHERE e.deletedAt IS NULL ORDER BY e.recordingStartedAt DESC")
