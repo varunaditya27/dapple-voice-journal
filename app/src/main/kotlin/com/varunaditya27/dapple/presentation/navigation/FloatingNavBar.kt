@@ -89,6 +89,7 @@ fun FloatingNavBar(items: List<NavItem>, currentRoute: String?, onSelect: (Strin
                     Box(
                         Modifier
                             .align(Alignment.CenterStart)
+                            .padding(start = 6.dp)
                             .offset { IntOffset(pillX.roundToInt(), 0) }
                             .width(with(LocalDensity.current) { pillW.toDp() })
                             .height(48.dp)
