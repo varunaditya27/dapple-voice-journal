@@ -22,7 +22,7 @@ data class AppSettings(
 ) {
     companion object {
         const val DEFAULT_MODEL = "tiny.en"
-        val MODELS = listOf("tiny.en", "base.en")
+        val MODELS = listOf("tiny.en", "base.en", "large-v3-turbo-q5_0")
     }
 }
 

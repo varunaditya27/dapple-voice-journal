@@ -146,9 +146,9 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTrash: () -> Unit) {
                     ) {
                         RadioButton(selected = settings.whisperModel == model, onClick = null, modifier = Modifier.padding(8.dp))
                         Column(Modifier.padding(vertical = 8.dp)) {
-                            Text(stringResource(if (model == "tiny.en") R.string.model_fast else R.string.model_accurate), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(modelName(model)), style = MaterialTheme.typography.titleMedium)
                             Text(
-                                stringResource(if (model == "tiny.en") R.string.model_fast_hint else R.string.model_accurate_hint) + " · " +
+                                stringResource(modelHint(model)) + " · " +
                                     stringResource(if (models[model] == true) R.string.model_ready else R.string.model_missing),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -337,4 +337,16 @@ private fun NoticeDialog(notice: Notice, onDismiss: () -> Unit, onPassword: (and
         text = { Text(message) },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
     )
+}
+
+private fun modelName(model: String) = when (model) {
+    "tiny.en" -> R.string.model_fast
+    "base.en" -> R.string.model_accurate
+    else -> R.string.model_best
+}
+
+private fun modelHint(model: String) = when (model) {
+    "tiny.en" -> R.string.model_fast_hint
+    "base.en" -> R.string.model_accurate_hint
+    else -> R.string.model_best_hint
 }

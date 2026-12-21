@@ -141,6 +141,8 @@
     <string name="model_fast_hint">Quicker, less accurate</string>
     <string name="model_accurate">More accurate</string>
     <string name="model_accurate_hint">Slower, gets more words right</string>
+    <string name="model_best">Most accurate</string>
+    <string name="model_best_hint">Biggest and slowest, uses the most memory</string>
     <string name="model_ready">Ready</string>
     <string name="model_missing">Not installed yet</string>
     <string name="model_missing_hint">This needs a speech file, ggml-%1$s.bin. Put it in the phone folder Android/data/%2$s/files/models/</string>
