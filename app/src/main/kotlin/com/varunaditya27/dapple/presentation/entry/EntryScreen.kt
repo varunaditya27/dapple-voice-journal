@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.entry
 
+import com.varunaditya27.dapple.core.design.components.appear
 import com.varunaditya27.dapple.core.design.DappleButton
 import com.varunaditya27.dapple.core.design.sheen
 import androidx.compose.animation.animateColorAsState
@@ -141,12 +142,13 @@ fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (S
         var showHistory by rememberSaveable(id) { mutableStateOf(false) }
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            TitleField(d, vm::setTitle)
+            Box(Modifier.appear(0)) { TitleField(d, vm::setTitle) }
             Spacer(Modifier.height(4.dp))
             Text(
                 stringResource(R.string.entry_when, dateHeader(d.entry.capturedAt().toLocalDate()), d.entry.timeLabel()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.appear(1),
             )
             if (d.entry.status == EntryStatus.INTERRUPTED) {
                 Spacer(Modifier.height(4.dp))
@@ -155,7 +157,7 @@ fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (S
             Spacer(Modifier.height(16.dp))
             val audio = d.audio
             if (audio != null && audio.integrity == IntegrityStatus.OK && vm.audioFile(audio.relativePath).exists()) {
-                AudioPlayer(vm.audioFile(audio.relativePath), audio.durationMs, autoplay, orbKey = "orb-${d.entry.id}", hour = d.entry.capturedAt().hour)
+                AudioPlayer(vm.audioFile(audio.relativePath), audio.durationMs, autoplay, orbKey = "orb-${d.entry.id}", hour = d.entry.capturedAt().hour, modifier = Modifier.appear(2))
             } else {
                 Text(stringResource(R.string.entry_audio_missing), color = MaterialTheme.colorScheme.error)
             }
@@ -288,7 +290,7 @@ private fun TranscriptionStatus(state: TranscriptionState, onRetry: () -> Unit) 
 @Composable
 private fun Page(editing: Boolean = false, content: @Composable () -> Unit) {
     Surface(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().appear(4),
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(if (editing) 2.dp else 1.dp, if (editing) Palette.Flame else MaterialTheme.colorScheme.outlineVariant),
