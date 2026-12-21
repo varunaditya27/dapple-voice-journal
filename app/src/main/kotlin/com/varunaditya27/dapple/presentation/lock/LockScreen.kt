@@ -18,9 +18,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.varunaditya27.dapple.R
+import com.varunaditya27.dapple.core.design.components.BrandLockup
 import com.varunaditya27.dapple.security.Biometrics
 
 /** Covers everything and asks for authentication. The memories are not composed behind it for the user to read. */
@@ -44,8 +47,9 @@ fun LockScreen(onUnlocked: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(stringResource(R.string.lock_screen_title), style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(24.dp))
+        val lockedLabel = stringResource(R.string.lock_screen_title)
+        BrandLockup(Modifier.semantics(mergeDescendants = true) { contentDescription = lockedLabel })
+        Spacer(Modifier.height(40.dp))
         Button(onClick = { ask() }) { Text(stringResource(R.string.lock_unlock)) }
     }
 }
