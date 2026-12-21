@@ -6,6 +6,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -34,7 +36,7 @@ import com.varunaditya27.dapple.core.design.Palette
 
 enum class RecordButtonMode { Idle, Recording, Busy }
 
-/** The glyph is Cocoa, not white: white on Coral is below 3:1. Shape and label also carry the state. */
+/** The glyph is white as in the brand board; the state is also carried by its shape and by the label. */
 @Composable
 fun RecordButton(
     mode: RecordButtonMode,
@@ -67,7 +69,8 @@ fun RecordButton(
             Modifier
                 .size(size * 0.84f)
                 .clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Palette.Coral, Palette.Poppy)))
+                .background(Brush.radialGradient(listOf(Palette.Poppy, Color(0xFFE2644F))))
+                .border(3.dp, Palette.Paper, CircleShape)
                 .semantics {
                     contentDescription = label
                     role = Role.Button
@@ -76,9 +79,9 @@ fun RecordButton(
             contentAlignment = Alignment.Center,
         ) {
             when (mode) {
-                RecordButtonMode.Idle -> Icon(Icons.Filled.Mic, null, Modifier.size(size * 0.36f), tint = Palette.Cocoa)
-                RecordButtonMode.Recording -> Icon(Icons.Filled.Stop, null, Modifier.size(size * 0.36f), tint = Palette.Cocoa)
-                RecordButtonMode.Busy -> CircularProgressIndicator(Modifier.size(size * 0.3f), color = Palette.Cocoa, strokeWidth = 3.dp)
+                RecordButtonMode.Idle -> Icon(Icons.Filled.Mic, null, Modifier.size(size * 0.36f), tint = Color.White)
+                RecordButtonMode.Recording -> Icon(Icons.Filled.Stop, null, Modifier.size(size * 0.36f), tint = Color.White)
+                RecordButtonMode.Busy -> CircularProgressIndicator(Modifier.size(size * 0.3f), color = Color.White, strokeWidth = 3.dp)
             }
         }
     }

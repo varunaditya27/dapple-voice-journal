@@ -101,7 +101,7 @@ fun SearchScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
         val list = results
         when {
             list == null -> EmptyState(stringResource(R.string.nav_search), stringResource(R.string.search_start))
-            list.isEmpty() -> EmptyState(stringResource(R.string.search_empty_title), stringResource(R.string.search_empty_body))
+            list.isEmpty() -> EmptyState(stringResource(R.string.search_empty_title), stringResource(R.string.search_empty_body), art = R.drawable.illus_polaroid)
             else -> LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp),

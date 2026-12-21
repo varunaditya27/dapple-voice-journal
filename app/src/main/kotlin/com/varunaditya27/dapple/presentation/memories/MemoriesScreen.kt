@@ -65,7 +65,7 @@ fun MemoriesScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
         val loaded = groups
         when {
             loaded == null -> Box(Modifier.fillMaxSize())
-            loaded.isEmpty() -> EmptyState(stringResource(R.string.memories_empty_title), stringResource(R.string.memories_empty_body))
+            loaded.isEmpty() -> EmptyState(stringResource(R.string.memories_empty_title), stringResource(R.string.memories_empty_body), art = R.drawable.illus_book)
             else -> {
                 if (calendar) {
                     CalendarGrid(month, datesWithEntries, onShift = vm::shiftMonth, onPick = { date ->

@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,10 +40,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.varunaditya27.dapple.R
 import com.varunaditya27.dapple.core.design.DappleText
 import com.varunaditya27.dapple.core.design.Palette
+import com.varunaditya27.dapple.core.design.components.RaisedIconButton
 import com.varunaditya27.dapple.core.design.components.RecordButton
 import com.varunaditya27.dapple.core.design.components.RecordButtonMode
 import com.varunaditya27.dapple.core.design.components.Waveform
 import com.varunaditya27.dapple.core.time.formatDuration
+import com.varunaditya27.dapple.presentation.common.Illustration
 import com.varunaditya27.dapple.recording.FailureReason
 import com.varunaditya27.dapple.recording.RecordingState
 
@@ -104,9 +105,7 @@ fun RecordingScreen(confirmDiscardOnOpen: Boolean, onClose: () -> Unit) {
                 Waveform(levels, Palette.Coral)
                 Spacer(Modifier.height(40.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalIconButton(onClick = { askDiscard = true }, enabled = !busy, modifier = Modifier.size(56.dp)) {
-                        Icon(Icons.Outlined.DeleteOutline, stringResource(R.string.record_discard))
-                    }
+                    RaisedIconButton(Icons.Outlined.DeleteOutline, stringResource(R.string.record_discard), onClick = { askDiscard = true }, enabled = !busy)
                     RecordButton(
                         mode = if (busy) RecordButtonMode.Busy else RecordButtonMode.Recording,
                         label = stringResource(R.string.record_stop),
@@ -116,16 +115,12 @@ fun RecordingScreen(confirmDiscardOnOpen: Boolean, onClose: () -> Unit) {
                         },
                         size = 132.dp,
                     )
-                    FilledTonalIconButton(
+                    RaisedIconButton(
+                        if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                        stringResource(if (paused) R.string.record_resume else R.string.record_pause),
                         onClick = { if (paused) vm.resume() else vm.pause() },
                         enabled = !busy,
-                        modifier = Modifier.size(56.dp),
-                    ) {
-                        Icon(
-                            if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                            stringResource(if (paused) R.string.record_resume else R.string.record_pause),
-                        )
-                    }
+                    )
                 }
             }
         }
@@ -149,8 +144,8 @@ fun RecordingScreen(confirmDiscardOnOpen: Boolean, onClose: () -> Unit) {
 
 @Composable
 private fun SavedPanel(interrupted: Boolean, onDone: () -> Unit) {
-    Icon(Icons.Filled.Check, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
-    Spacer(Modifier.height(16.dp))
+    Illustration(R.drawable.illus_cat, Modifier.padding(horizontal = 32.dp))
+    Spacer(Modifier.height(8.dp))
     Text(
         stringResource(if (interrupted) R.string.record_saved_interrupted else R.string.record_saved),
         style = MaterialTheme.typography.headlineSmall,

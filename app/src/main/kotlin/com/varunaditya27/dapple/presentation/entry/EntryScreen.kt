@@ -33,11 +33,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -48,6 +51,7 @@ import com.varunaditya27.dapple.domain.model.EntryStatus
 import com.varunaditya27.dapple.domain.model.IntegrityStatus
 import com.varunaditya27.dapple.domain.model.TranscriptionState
 import com.varunaditya27.dapple.presentation.common.EmptyState
+import com.varunaditya27.dapple.presentation.common.Illustration
 import com.varunaditya27.dapple.presentation.common.StateLabel
 import com.varunaditya27.dapple.presentation.common.dateTimeLabel
 import com.varunaditya27.dapple.presentation.common.displayTitle
@@ -205,13 +209,16 @@ private fun TitleField(detail: EntryDetail, onSave: (String) -> Unit) {
 
 @Composable
 private fun TranscriptionStatus(state: TranscriptionState, error: String?, onRetry: () -> Unit) {
-    Column {
+    Column(Modifier.fillMaxWidth()) {
         when (state) {
             TranscriptionState.PENDING, TranscriptionState.PROCESSING, TranscriptionState.RETRY_PENDING -> {
-                Text(stringResource(R.string.transcribing_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.transcribing_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
-                StateLabel(state, hasText = false)
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Illustration(R.drawable.illus_cat)
+                    Text(stringResource(R.string.transcribing_title), style = MaterialTheme.typography.titleLarge.copy(fontStyle = FontStyle.Italic))
+                    Text(stringResource(R.string.transcribing_body), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(8.dp))
+                    StateLabel(state, hasText = false)
+                }
             }
             TranscriptionState.FAILED -> {
                 StateLabel(state, hasText = false)
