@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -81,9 +80,10 @@ fun EntryRow(
     modifier: Modifier = Modifier,
     snippet: AnnotatedString? = null,
 ) {
-    val context = LocalContext.current
     val entry = summary.entry
     var menu by remember { mutableStateOf(false) }
+    val playLabel = stringResource(R.string.play)
+    val title = entry.displayTitle()
     Surface(
         modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(onClick = onOpen),
         color = MaterialTheme.colorScheme.surface,
@@ -97,13 +97,13 @@ fun EntryRow(
                     .clip(CircleShape)
                     .background(Palette.Butter)
                     .clickable(onClick = onPlay)
-                    .semantics { role = Role.Button; contentDescription = context.getString(R.string.play) },
+                    .semantics { role = Role.Button; contentDescription = playLabel },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.PlayArrow, null, tint = Palette.Cocoa)
             }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(entry.displayTitle(context), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     "${entry.timeLabel()}  ·  ${formatDuration(summary.durationMs)}",
                     style = DappleText.Meta,

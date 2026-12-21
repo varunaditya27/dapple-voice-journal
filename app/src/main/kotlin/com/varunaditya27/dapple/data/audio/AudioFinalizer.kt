@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.data.audio
 
+import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
@@ -31,11 +32,12 @@ class AudioFinalizer {
                 muxer.start()
                 started = true
                 val buffer = ByteBuffer.allocate(BUFFER_BYTES)
-                val info = android.media.MediaCodec.BufferInfo()
+                val info = MediaCodec.BufferInfo()
                 while (true) {
                     val size = extractor.readSampleData(buffer, 0)
                     if (size < 0) break
-                    info.set(0, size, extractor.sampleTime, extractor.sampleFlags)
+                    val keyFrame = if (extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
+                    info.set(0, size, extractor.sampleTime, keyFrame)
                     muxer.writeSampleData(index, buffer, info)
                     lastSampleUs = extractor.sampleTime
                     samples++

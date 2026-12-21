@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.varunaditya27.dapple.R
 import com.varunaditya27.dapple.core.design.DappleText
+import com.varunaditya27.dapple.core.design.Palette
 import com.varunaditya27.dapple.core.design.components.RecordButton
 import com.varunaditya27.dapple.core.design.components.RecordButtonMode
 import com.varunaditya27.dapple.core.design.components.Waveform
@@ -100,7 +101,7 @@ fun RecordingScreen(confirmDiscardOnOpen: Boolean, onClose: () -> Unit) {
                     },
                 )
                 Spacer(Modifier.height(24.dp))
-                Waveform(levels, MaterialTheme.colorScheme.primary)
+                Waveform(levels, Palette.Coral)
                 Spacer(Modifier.height(40.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
                     FilledTonalIconButton(onClick = { askDiscard = true }, enabled = !busy, modifier = Modifier.size(56.dp)) {

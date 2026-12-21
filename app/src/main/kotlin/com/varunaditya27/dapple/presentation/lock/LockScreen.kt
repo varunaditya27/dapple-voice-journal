@@ -28,9 +28,11 @@ import com.varunaditya27.dapple.security.Biometrics
 fun LockScreen(onUnlocked: () -> Unit) {
     val context = LocalContext.current
     val activity = LocalActivity.current as? FragmentActivity
+    val promptTitle = stringResource(R.string.lock_prompt_title)
+    val cancelLabel = stringResource(R.string.cancel)
     val ask = {
         if (activity != null && Biometrics.isAvailable(context)) {
-            Biometrics.prompt(activity, context.getString(R.string.lock_prompt_title), context.getString(R.string.cancel), onSuccess = onUnlocked)
+            Biometrics.prompt(activity, promptTitle, cancelLabel, onSuccess = onUnlocked)
         } else {
             // The phone no longer has any screen lock, so there is nothing left to check against.
             onUnlocked()

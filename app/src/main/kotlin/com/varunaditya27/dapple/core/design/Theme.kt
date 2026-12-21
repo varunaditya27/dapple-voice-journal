@@ -9,9 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.varunaditya27.dapple.domain.model.ThemeMode
 
+// In light mode the accent is the darker CoralInk: plain Coral is only 2.2:1 on Vanilla, too weak for text buttons.
+// The record button, waveform and play button use Palette.Coral directly.
 private val LightColors = lightColorScheme(
-    primary = Palette.Coral,
-    onPrimary = Palette.Cocoa,
+    primary = Palette.CoralInk,
+    onPrimary = Palette.Paper,
     primaryContainer = Palette.Peach,
     onPrimaryContainer = Palette.Cocoa,
     secondary = Palette.Butter,

@@ -1,6 +1,7 @@
 package com.varunaditya27.dapple.recording
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -52,6 +53,8 @@ class RecordingService : Service() {
         return START_NOT_STICKY
     }
 
+    // The type constant is inlined at compile time, and ServiceCompat ignores it before Android 10.
+    @SuppressLint("InlinedApi")
     private fun begin() {
         if (running?.isActive == true) return
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {

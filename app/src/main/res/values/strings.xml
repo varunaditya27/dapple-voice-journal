@@ -74,11 +74,10 @@
     <string name="state_failed">Transcription failed</string>
     <string name="state_no_speech">No speech found</string>
     <string name="state_interrupted">Stopped early</string>
-    <string name="transcribing_title">Transcribing...</string>
+    <string name="transcribing_title">Transcribing…</string>
     <string name="transcribing_body">Turning your voice into words.</string>
     <string name="retry">Retry</string>
 
-    <string name="entry_title_hint">Title</string>
     <string name="entry_transcript">Transcript</string>
     <string name="entry_edit">Edit</string>
     <string name="entry_save">Save</string>
@@ -94,7 +93,6 @@
     <string name="entry_recorded">Recorded %1$s</string>
     <string name="entry_not_found">This memory is no longer here.</string>
     <string name="back">Back</string>
-    <string name="close">Close</string>
 
     <string name="search_hint">Search your memories</string>
     <string name="search_clear">Clear</string>
@@ -142,11 +140,9 @@
     <string name="model_ready">Ready</string>
     <string name="model_missing">Not on this phone</string>
     <string name="model_missing_hint">Copy ggml-%1$s.bin to Android/data/%2$s/files/models/</string>
-    <string name="failed_jobs">%1$d memories could not be transcribed</string>
     <string name="retry_all">Retry all</string>
 
     <string name="section_storage">Storage</string>
-    <string name="storage_summary">%1$d memories, %2$s of audio</string>
     <string name="storage_total">%1$s used by Dapple</string>
 
     <string name="section_backup">Backup</string>
@@ -165,16 +161,8 @@
     <string name="check_title">Check the archive</string>
     <string name="check_hint">Looks for missing or damaged audio.</string>
     <string name="working">Working</string>
-    <string name="notice_export_done">Exported %1$d memories and checked the file.</string>
     <string name="notice_export_failed">Export failed: %1$s</string>
-    <string name="notice_import_done">Added %1$d memories. %2$d were already here.</string>
     <string name="notice_import_invalid">This archive was not imported: %1$s</string>
-    <string name="check_healthy">Checked %1$d recordings. Everything is in place.</string>
-    <string name="check_problems">Checked %1$d recordings.
-Missing audio: %2$d
-Damaged audio: %3$d
-Memories without audio: %4$d
-Unknown files: %5$d</string>
     <string name="ok">OK</string>
 
     <string name="section_about">About</string>
@@ -184,4 +172,29 @@ Unknown files: %5$d</string>
     <string name="widget_record">Record</string>
     <string name="widget_recording">Recording</string>
     <string name="widget_description">Start a recording with one tap.</string>
+
+    <plurals name="storage_summary">
+        <item quantity="one">%1$d memory, %2$s of audio</item>
+        <item quantity="other">%1$d memories, %2$s of audio</item>
+    </plurals>
+    <plurals name="failed_jobs">
+        <item quantity="one">%1$d memory could not be transcribed</item>
+        <item quantity="other">%1$d memories could not be transcribed</item>
+    </plurals>
+    <plurals name="notice_export_done">
+        <item quantity="one">Exported %1$d memory and checked the file.</item>
+        <item quantity="other">Exported %1$d memories and checked the file.</item>
+    </plurals>
+    <plurals name="notice_import_done">
+        <item quantity="one">Added %1$d memory. %2$d already here.</item>
+        <item quantity="other">Added %1$d memories. %2$d already here.</item>
+    </plurals>
+    <plurals name="check_healthy">
+        <item quantity="one">Checked %1$d recording. Everything is in place.</item>
+        <item quantity="other">Checked %1$d recordings. Everything is in place.</item>
+    </plurals>
+    <plurals name="check_problems">
+        <item quantity="one">Checked %1$d recording.\nMissing audio: %2$d\nDamaged audio: %3$d\nMemories without audio: %4$d\nUnknown files: %5$d</item>
+        <item quantity="other">Checked %1$d recordings.\nMissing audio: %2$d\nDamaged audio: %3$d\nMemories without audio: %4$d\nUnknown files: %5$d</item>
+    </plurals>
 </resources>

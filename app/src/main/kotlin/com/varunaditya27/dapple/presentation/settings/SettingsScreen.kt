@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -65,6 +66,8 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTrash: () -> Unit) {
     val notice by vm.notice.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = LocalActivity.current as? FragmentActivity
+    val lockConfirm = stringResource(R.string.lock_confirm)
+    val cancelLabel = stringResource(R.string.cancel)
     var askExportPassword by rememberSaveable { mutableStateOf(false) }
 
     LifecycleResumeEffect(Unit) {
@@ -102,7 +105,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTrash: () -> Unit) {
                     } else if (activity == null || !Biometrics.isAvailable(context)) {
                         vm.showNotice(Notice.LockUnavailable)
                     } else {
-                        Biometrics.prompt(activity, context.getString(R.string.lock_confirm), context.getString(R.string.cancel), onSuccess = { vm.setLock(true) })
+                        Biometrics.prompt(activity, lockConfirm, cancelLabel, onSuccess = { vm.setLock(true) })
                     }
                 }
                 if (settings.biometricLock) {
@@ -148,7 +151,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTrash: () -> Unit) {
                 }
                 if (failedJobs > 0) {
                     Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.failed_jobs, failedJobs), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Text(pluralStringResource(R.plurals.failed_jobs, failedJobs, failedJobs), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                         OutlinedButton(onClick = vm::retryAllFailed) { Text(stringResource(R.string.retry_all)) }
                     }
                 }
@@ -157,7 +160,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTrash: () -> Unit) {
             Section(R.string.section_storage) {
                 storage?.let {
                     Text(
-                        stringResource(R.string.storage_summary, it.entryCount, Formatter.formatShortFileSize(context, it.audioBytes)),
+                        pluralStringResource(R.plurals.storage_summary, it.entryCount, it.entryCount, Formatter.formatShortFileSize(context, it.audioBytes)),
                         Modifier.padding(horizontal = 20.dp),
                     )
                     Text(
@@ -297,13 +300,13 @@ private fun NoticeDialog(notice: Notice, onDismiss: () -> Unit, onPassword: (and
         return
     }
     val message = when (notice) {
-        is Notice.ExportDone -> stringResource(R.string.notice_export_done, notice.count)
+        is Notice.ExportDone -> pluralStringResource(R.plurals.notice_export_done, notice.count, notice.count)
         is Notice.ExportFailed -> stringResource(R.string.notice_export_failed, notice.reason)
-        is Notice.ImportDone -> stringResource(R.string.notice_import_done, notice.imported, notice.skipped)
+        is Notice.ImportDone -> pluralStringResource(R.plurals.notice_import_done, notice.imported, notice.imported, notice.skipped)
         is Notice.ImportInvalid -> stringResource(R.string.notice_import_invalid, notice.reason)
         is Notice.Integrity -> notice.report.let {
-            if (it.healthy) stringResource(R.string.check_healthy, it.checked)
-            else stringResource(R.string.check_problems, it.checked, it.missingAudio.size, it.checksumMismatch.size, it.entriesWithoutAudio.size, it.orphanFiles.size)
+            if (it.healthy) pluralStringResource(R.plurals.check_healthy, it.checked, it.checked)
+            else pluralStringResource(R.plurals.check_problems, it.checked, it.checked, it.missingAudio.size, it.checksumMismatch.size, it.entriesWithoutAudio.size, it.orphanFiles.size)
         }
         Notice.LockUnavailable -> stringResource(R.string.lock_unavailable)
         is Notice.ImportNeedsPassword -> ""

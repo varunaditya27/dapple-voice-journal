@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,7 +32,6 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
-import java.util.Locale
 
 /** A day with memories shows a dot and is tappable; the dot is a shape, so it does not rely on colour. */
 @Composable
@@ -42,7 +42,7 @@ fun CalendarGrid(
     onPick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     val firstDay = java.time.temporal.WeekFields.of(locale).firstDayOfWeek
     val offset = (month.atDay(1).dayOfWeek.value - firstDay.value + 7) % 7
     val cells = List(offset) { null } + (1..month.lengthOfMonth()).map { month.atDay(it) }

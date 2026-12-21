@@ -2,6 +2,7 @@ package com.varunaditya27.dapple
 
 import android.app.Application
 import android.content.Context
+import android.os.StatFs
 import android.os.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +69,7 @@ class AppContainer(private val context: Context) {
             scope = appScope,
             newRecorder = { MediaRecorderAudioRecorder(context) },
             store = recordings,
-            freeBytes = { context.filesDir.usableSpace },
+            freeBytes = { StatFs(context.filesDir.path).availableBytes },
             monotonicMs = SystemClock::elapsedRealtime,
         )
     }

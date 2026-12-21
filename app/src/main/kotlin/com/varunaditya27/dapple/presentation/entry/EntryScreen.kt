@@ -36,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -60,7 +59,6 @@ import com.varunaditya27.dapple.core.time.formatDuration
 fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (String) -> Unit) {
     val vm: EntryViewModel = viewModel(key = id, factory = EntryViewModel.factory(id))
     val detail by vm.detail.collectAsStateWithLifecycle()
-    val context = LocalContext.current
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -186,8 +184,7 @@ fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (S
 
 @Composable
 private fun TitleField(detail: EntryDetail, onSave: (String) -> Unit) {
-    val context = LocalContext.current
-    val shown = detail.entry.displayTitle(context)
+    val shown = detail.entry.displayTitle()
     var text by rememberSaveable(detail.entry.id) { mutableStateOf(shown) }
     var focused by remember { mutableStateOf(false) }
     LaunchedEffect(shown) { if (!focused) text = shown }

@@ -96,7 +96,7 @@ fun AudioPlayer(file: File, durationMs: Long, autoplay: Boolean, modifier: Modif
             FilledIconButton(
                 onClick = { if (playing) player.pause() else player.play() },
                 Modifier.size(52.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = Palette.Cocoa),
+                colors = IconButtonDefaults.filledIconButtonColors(containerColor = Palette.Coral, contentColor = Palette.Cocoa),
             ) {
                 Icon(
                     if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,

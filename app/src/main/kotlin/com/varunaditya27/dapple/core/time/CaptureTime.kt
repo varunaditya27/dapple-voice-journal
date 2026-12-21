@@ -19,7 +19,7 @@ data class CaptureTime(
                 epochMs = instant.toEpochMilli(),
                 zoneId = zone.id,
                 utcOffsetSeconds = zone.rules.getOffset(instant).totalSeconds,
-                localDate = LocalDate.ofInstant(instant, zone),
+                localDate = instant.atZone(zone).toLocalDate(),
             )
         }
     }

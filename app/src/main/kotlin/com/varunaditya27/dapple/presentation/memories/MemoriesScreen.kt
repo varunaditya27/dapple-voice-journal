@@ -25,7 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,7 +49,6 @@ fun MemoriesScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val snackbar = LocalSnackbar.current
-    val context = LocalContext.current
     val trashedMessage = stringResource(R.string.moved_to_trash)
     val undoLabel = stringResource(R.string.undo)
 
@@ -86,7 +84,7 @@ fun MemoriesScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         loaded.forEach { group ->
-                            stickyHeader(key = group.date.toString()) { SectionHeader(dateHeader(context, group.date)) }
+                            stickyHeader(key = group.date.toString()) { SectionHeader(dateHeader(group.date)) }
                             items(group.entries, key = { it.entry.id }) { summary ->
                                 EntryRow(
                                     summary,
