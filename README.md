@@ -12,9 +12,11 @@
 
 ## Why
 
-Most days hold small things worth keeping that are never written down. Typing them is a chore, and notes apps ask for more than a passing thought. Dapple lets you say it and move on.
+Most days hold small things worth keeping that never get written down. Typing them is a chore, and a notes app asks for more than a passing thought. Dapple lets you say it and move on.
 
-Everything stays on your phone. The audio is saved first, then turned into text on the device, and you can export all of it whenever you like.
+You tap record, talk, and tap stop. The audio is saved first. Words are made from it afterwards, on the phone, while you get on with your day. Every recording is its own memory with its own date and time, and the original audio and the first transcript are never overwritten. If a word is wrong you fix it, and the machine's version stays one tap away.
+
+Everything stays on the phone. The app has no internet permission, no account and no tracking. Your archive can leave only when you export it, as a zip that opens without Dapple.
 
 ## Principles
 
@@ -25,6 +27,20 @@ Everything stays on your phone. The audio is saved first, then turned into text 
 - Your archive is yours: a documented zip you can open without Dapple.
 - Calm by design. No streaks, reminders or scores.
 
+## What it looks like
+
+The name comes from a dapple: a patch of sunlight through leaves. Home shows today as a path of light, with the sun at the current hour (a moon at night, in tonight's real phase) and a spot of light for each memory at the hour it was spoken. Every memory takes its colour from the hour it was recorded.
+
+<p align="center"><img src="assets/screenshots/screens.png" alt="Four Dapple screens: Home with the day path and record button, Memories grouped by day, a memory with its player and transcript, and a search for the word river" width="100%"></p>
+
+## How it works
+
+<p align="center"><img src="docs/diagrams/recording-to-transcript.svg" alt="Nine steps from tapping record to a saved transcript, with a failure branch" width="100%"></p>
+
+Search finds words and exact phrases across every transcript, with a date filter. A calendar is a second way into Memories. Deleting moves a memory to Trash, and nothing is removed by a timer. An optional lock asks for your fingerprint, face or screen lock when the app opens. A widget starts a recording with one tap.
+
+Speech recognition is Whisper, run on the phone by whisper.cpp. Three sizes can be chosen in Settings: Fast, More accurate and Most accurate.
+
 ## Architecture
 
 <p align="center"><img src="docs/diagrams/architecture-layers.svg" alt="Dapple architecture in five layers: presentation, domain, data, engines and platform" width="100%"></p>
@@ -33,9 +49,20 @@ Everything stays on your phone. The audio is saved first, then turned into text 
 
 Version 1 is built and runs on a phone with Android 16. Three speech models can be used and the one that ships in the release build has not been chosen yet. See [Verification](docs/ENGINEERING.md#verification) for what has and has not been checked on a device.
 
+## Build it
+
+You need JDK 17, the Android SDK with platform 37.1, NDK 29.0.14206865 and CMake 3.31.6.
+
+```bash
+git clone --recurse-submodules git@github.com:varunaditya27/dapple-voice-journal.git
+./gradlew :app:assembleDebug
+```
+
+Speech models are not in the repository. [Engineering](docs/ENGINEERING.md#build-and-run) shows how to put one on a device.
+
 ## Documentation
 
-- [Product](docs/PRODUCT.md): what Dapple does, screen by screen.
+- [Product](docs/PRODUCT.md): what Dapple does, screen by screen, and what is left out.
 - [Design](docs/DESIGN.md): brand, colour, type, layout, depth and motion.
 - [Engineering](docs/ENGINEERING.md): stack, data, recording, transcription, archive, build and verification.
 - [Glossary](docs/glossary.md): the technical words, in plain language.
