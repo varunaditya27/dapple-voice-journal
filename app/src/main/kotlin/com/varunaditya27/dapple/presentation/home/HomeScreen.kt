@@ -39,6 +39,7 @@ import com.varunaditya27.dapple.core.design.components.RecordButton
 import com.varunaditya27.dapple.core.design.components.RecordButtonMode
 import com.varunaditya27.dapple.data.AppSettings
 import com.varunaditya27.dapple.presentation.common.EntryRow
+import com.varunaditya27.dapple.presentation.common.Illustration
 import com.varunaditya27.dapple.recording.RecordingService
 import com.varunaditya27.dapple.recording.RecordingState
 import com.varunaditya27.dapple.recording.isActive
@@ -117,6 +118,9 @@ fun HomeScreen(
                     )
                 }
             }
+        } else {
+            Spacer(Modifier.height(24.dp))
+            Illustration(R.drawable.illus_book, Modifier.padding(horizontal = 40.dp))
         }
     }
 }
