@@ -1,21 +1,15 @@
 package com.varunaditya27.dapple.presentation.navigation
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -38,6 +33,7 @@ import androidx.navigation.navArgument
 import com.varunaditya27.dapple.DappleApplication
 import com.varunaditya27.dapple.MainActivity
 import com.varunaditya27.dapple.R
+import com.varunaditya27.dapple.core.design.DappleGround
 import com.varunaditya27.dapple.presentation.common.LocalSnackbar
 import com.varunaditya27.dapple.presentation.entry.EntryScreen
 import com.varunaditya27.dapple.presentation.home.HomeScreen
@@ -104,30 +100,14 @@ fun DappleApp(pendingAction: String?, onActionHandled: () -> Unit) {
     }
 
     CompositionLocalProvider(LocalSnackbar provides snackbar) {
-      Box {
+      DappleGround(Modifier.fillMaxSize()) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
+            containerColor = Color.Transparent,
             bottomBar = {
-                if (tabs.any { it.route == route }) NavigationBar {
-                    tabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = route == tab.route,
-                            onClick = {
-                                nav.navigate(tab.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.label)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                            ),
-                        )
-                    }
+                if (tabs.any { it.route == route }) {
+                    val items = tabs.map { NavItem(it.route, stringResource(it.label), it.icon) }
+                    FloatingNavBar(items, route, onSelect = { nav.openTab(it) })
                 }
             },
         ) { padding ->

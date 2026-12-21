@@ -62,6 +62,9 @@ object DappleText {
         fontFamily = PlexMono, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp,
         fontFeatureSettings = "tnum",
     )
+    val Greeting = TextStyle(
+        fontFamily = Lora, fontWeight = FontWeight.Medium, fontStyle = FontStyle.Italic, fontSize = 34.sp, lineHeight = 40.sp,
+    )
     val Tagline = TextStyle(
         fontFamily = Lora, fontWeight = FontWeight.Medium, fontStyle = FontStyle.Italic, fontSize = 18.sp, lineHeight = 26.sp,
     )

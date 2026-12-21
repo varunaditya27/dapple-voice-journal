@@ -77,7 +77,7 @@ fun RecordButton(
                     .size(size * 0.93f)
                     .shadow(10.dp, CircleShape)
                     .clip(CircleShape)
-                    .background(if (dark) MaterialTheme.colorScheme.surface else Palette.CreamControl)
+                    .background(if (dark) MaterialTheme.colorScheme.surfaceVariant else Palette.CreamControl)
                     .then(semanticsModifier),
                 contentAlignment = Alignment.Center,
             ) {

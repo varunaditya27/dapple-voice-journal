@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.home
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,6 +34,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.varunaditya27.dapple.DappleApplication
 import com.varunaditya27.dapple.R
 import com.varunaditya27.dapple.core.design.DappleText
+import com.varunaditya27.dapple.core.design.components.BrushStroke
 import com.varunaditya27.dapple.core.design.components.RecordButton
 import com.varunaditya27.dapple.core.design.components.RecordButtonMode
 import com.varunaditya27.dapple.data.AppSettings
@@ -66,38 +69,46 @@ fun HomeScreen(
     }
     val recording = recordingState.isActive || recordingState is RecordingState.Saved
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                Text(greeting(settings.displayName), style = MaterialTheme.typography.headlineLarge)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    LocalDate.now().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+    val today = LocalDate.now()
+    val todays = recent.filter { it.entry.localDate == today }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.brand_mark), contentDescription = null, modifier = Modifier.height(30.dp))
+            Spacer(Modifier.weight(1f))
             IconButton(onClick = onOpenSettings) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings)) }
         }
+        Spacer(Modifier.height(8.dp))
+        Text(greeting(settings.displayName), style = DappleText.Greeting)
+        Spacer(Modifier.height(6.dp))
+        BrushStroke(length = 88.dp)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Spacer(Modifier.height(24.dp))
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        DayCard(todays, onOpenEntry = { onOpenEntry(it, false) }) {
+            Spacer(Modifier.height(8.dp))
             RecordButton(
                 mode = if (recording) RecordButtonMode.Recording else RecordButtonMode.Idle,
                 label = stringResource(if (recording) R.string.record_stop else R.string.record_start),
                 onClick = if (recording) onOpenRecording else start,
+                size = 152.dp,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.record_tap), style = DappleText.Tagline)
         }
         if (recent.isNotEmpty()) {
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(28.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.recent_memories), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 TextButton(onClick = onViewAll) { Text(stringResource(R.string.view_all)) }
             }
-            Spacer(Modifier.height(4.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                recent.forEach { summary ->
+            Spacer(Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                recent.take(HOME_ROWS).forEach { summary ->
                     EntryRow(
                         summary,
                         onOpen = { onOpenEntry(summary.entry.id, false) },
@@ -109,6 +120,8 @@ fun HomeScreen(
         }
     }
 }
+
+private const val HOME_ROWS = 3
 
 @Composable
 private fun greeting(name: String): String {

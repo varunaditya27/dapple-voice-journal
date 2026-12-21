@@ -3,6 +3,9 @@ package com.varunaditya27.dapple.presentation.common
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +55,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.font.FontWeight
+import com.varunaditya27.dapple.core.design.components.BrushStroke
+import com.varunaditya27.dapple.core.design.hourColors
 import com.varunaditya27.dapple.R
 import com.varunaditya27.dapple.core.design.DappleText
 import com.varunaditya27.dapple.core.design.Palette
@@ -92,23 +102,25 @@ fun EntryRow(
     var menu by remember { mutableStateOf(false) }
     val playLabel = stringResource(R.string.play)
     val title = entry.displayTitle()
+    val (orbFrom, orbTo) = hourColors(entry.capturedAt().hour)
     Surface(
-        modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(onClick = onOpen),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(onClick = onOpen),
         color = MaterialTheme.colorScheme.surface,
-        shape = MaterialTheme.shapes.medium,
-        tonalElevation = 0.dp,
+        shape = RoundedCornerShape(24.dp),
+        shadowElevation = 3.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.Top) {
             Box(
                 Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
-                    .background(Palette.Flame)
+                    .background(Brush.linearGradient(listOf(orbFrom, orbTo)))
                     .clickable(onClick = onPlay)
                     .semantics { role = Role.Button; contentDescription = playLabel },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.PlayArrow, null, tint = Color.White)
+                Icon(Icons.Filled.PlayArrow, null, tint = Palette.Cocoa)
             }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -154,12 +166,17 @@ fun EntryRow(
 
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(horizontal = 4.dp, vertical = 8.dp),
-    )
+    val rule = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+    Row(modifier.fillMaxWidth().padding(start = 6.dp, top = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleLarge.copy(fontStyle = FontStyle.Italic, fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Canvas(Modifier.weight(1f).height(2.dp).padding(start = 12.dp, end = 6.dp)) {
+            drawLine(rule, Offset(0f, 1.dp.toPx()), Offset(size.width, 1.dp.toPx()), 1.5.dp.toPx(), StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 7.dp.toPx())))
+        }
+    }
 }
 
 @Composable
@@ -169,8 +186,10 @@ fun EmptyState(title: String, body: String, modifier: Modifier = Modifier, @Draw
             Illustration(art)
             Spacer(Modifier.height(12.dp))
         }
-        Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontStyle = FontStyle.Italic), textAlign = TextAlign.Center)
-        Spacer(Modifier.height(6.dp))
+        if (title.isNotBlank()) {
+            Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontStyle = FontStyle.Italic), textAlign = TextAlign.Center)
+            Spacer(Modifier.height(6.dp))
+        }
         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
@@ -182,5 +201,9 @@ fun Illustration(@DrawableRes art: Int, modifier: Modifier = Modifier) {
 
 @Composable
 fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.headlineLarge, modifier = modifier.padding(horizontal = 20.dp, vertical = 16.dp))
+    Column(modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+        Text(text, style = MaterialTheme.typography.headlineLarge)
+        Spacer(Modifier.height(4.dp))
+        BrushStroke()
+    }
 }

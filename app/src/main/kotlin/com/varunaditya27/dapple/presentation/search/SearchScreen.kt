@@ -1,6 +1,7 @@
 package com.varunaditya27.dapple.presentation.search
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
@@ -79,7 +82,13 @@ fun SearchScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
             },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            shape = androidx.compose.material3.MaterialTheme.shapes.large,
+            shape = RoundedCornerShape(28.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedBorderColor = Palette.Flame,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            ),
         )
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val active = from != null
@@ -100,7 +109,7 @@ fun SearchScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
         }
         val list = results
         when {
-            list == null -> EmptyState(stringResource(R.string.nav_search), stringResource(R.string.search_start))
+            list == null -> EmptyState("", stringResource(R.string.search_start), art = R.drawable.illus_polaroid)
             list.isEmpty() -> EmptyState(stringResource(R.string.search_empty_title), stringResource(R.string.search_empty_body), art = R.drawable.illus_polaroid)
             else -> LazyColumn(
                 Modifier.fillMaxSize(),

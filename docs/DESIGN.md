@@ -53,6 +53,18 @@ Decided: glyphs on the orange record and play buttons are white, as on the board
 
 All three are open-licence fonts bundled in the app. Licences are in [`third_party/fonts`](../third_party/fonts).
 
+## Layout
+
+The idea comes from the name: a dapple is a patch of sunlight through leaves. The screens sit on a warm wash with faint, uneven patches of light drawn behind everything. Nothing is drawn on top of text.
+
+- **Ground.** A vertical wash from Vanilla to a warmer peach, with fifteen soft light patches at fixed positions. In dark mode the wash is warm brown and the patches are dim amber.
+- **Day arc.** Home shows today as a sun path. The dotted arc runs midnight to midnight with 6, 12 and 18 marked. The sun sits at the current time, and each memory from today is a spot of light at the hour it was recorded. Tapping a spot opens that memory. The record button sits under the arc, in the same card.
+- **Hour colours.** A memory takes its colour from the hour: dawn (Peach to Butter), day (Butter to Apricot), dusk (Apricot to Poppy), night (Lilac). The play button on every row is that orb.
+- **Headers.** Every top-level screen has a Lora title with the yellow brush stroke from the wordmark under it. Home swaps the title for the mark and an italic greeting.
+- **Cards.** Paper surfaces with a 1 dp hairline and a soft shadow, 24 dp corners for rows and 28 to 36 dp for large cards. Settings groups its options into one card per topic under an italic title.
+- **Days.** In Memories each day starts with an italic title and a dotted rule.
+- **Navigation.** A floating rounded bar above the bottom edge. The current place is a butter pill that carries its name; the others show icon and name in soft Cocoa.
+
 ## Controls
 
 - **Record button.** Idle, a raised cream disc with an orange microphone. While recording, an orange disc with a white ring, a thin peach ring and the board's white waveform glyph. The ring pulses while recording, unless the phone asks for reduced motion.

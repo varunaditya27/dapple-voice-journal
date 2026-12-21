@@ -1,6 +1,5 @@
 package com.varunaditya27.dapple.presentation.memories
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -38,7 +37,6 @@ import com.varunaditya27.dapple.presentation.common.SectionHeader
 import com.varunaditya27.dapple.presentation.common.dateHeader
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MemoriesScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
     val vm: MemoriesViewModel = viewModel(factory = MemoriesViewModel.Factory)
@@ -84,7 +82,7 @@ fun MemoriesScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         loaded.forEach { group ->
-                            stickyHeader(key = group.date.toString()) { SectionHeader(dateHeader(group.date)) }
+                            item(key = group.date.toString()) { SectionHeader(dateHeader(group.date)) }
                             items(group.entries, key = { it.entry.id }) { summary ->
                                 EntryRow(
                                     summary,
