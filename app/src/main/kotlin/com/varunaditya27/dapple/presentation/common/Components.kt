@@ -1,0 +1,169 @@
+package com.varunaditya27.dapple.presentation.common
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.MicOff
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.varunaditya27.dapple.R
+import com.varunaditya27.dapple.core.design.DappleText
+import com.varunaditya27.dapple.core.design.Palette
+import com.varunaditya27.dapple.core.time.formatDuration
+import com.varunaditya27.dapple.domain.model.EntryStatus
+import com.varunaditya27.dapple.domain.model.EntrySummary
+import com.varunaditya27.dapple.domain.model.TranscriptionState
+
+/** State is always words plus an icon, never colour alone. */
+@Composable
+fun StateLabel(state: TranscriptionState, hasText: Boolean, modifier: Modifier = Modifier) {
+    val (icon, label) = stateParts(state, hasText) ?: return
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(icon, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun stateParts(state: TranscriptionState, hasText: Boolean): Pair<ImageVector, String>? = when (state) {
+    TranscriptionState.PENDING -> Icons.Outlined.Schedule to stringResource(R.string.state_pending)
+    TranscriptionState.PROCESSING -> Icons.Outlined.Sync to stringResource(R.string.state_processing)
+    TranscriptionState.RETRY_PENDING -> Icons.Outlined.Sync to stringResource(R.string.state_retry)
+    TranscriptionState.FAILED -> Icons.Outlined.ErrorOutline to stringResource(R.string.state_failed)
+    TranscriptionState.COMPLETED -> if (hasText) null else Icons.Outlined.MicOff to stringResource(R.string.state_no_speech)
+}
+
+@Composable
+fun EntryRow(
+    summary: EntrySummary,
+    onOpen: () -> Unit,
+    onPlay: () -> Unit,
+    onTrash: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    snippet: AnnotatedString? = null,
+) {
+    val context = LocalContext.current
+    val entry = summary.entry
+    var menu by remember { mutableStateOf(false) }
+    Surface(
+        modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(onClick = onOpen),
+        color = MaterialTheme.colorScheme.surface,
+        shape = MaterialTheme.shapes.medium,
+        tonalElevation = 0.dp,
+    ) {
+        Row(Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.Top) {
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(Palette.Butter)
+                    .clickable(onClick = onPlay)
+                    .semantics { role = Role.Button; contentDescription = context.getString(R.string.play) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.PlayArrow, null, tint = Palette.Cocoa)
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(entry.displayTitle(context), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "${entry.timeLabel()}  ·  ${formatDuration(summary.durationMs)}",
+                    style = DappleText.Meta,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                val preview = summary.preview?.takeIf { it.isNotBlank() }
+                if (snippet != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(snippet, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                } else if (preview != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(preview, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                if (summary.transcriptionState != TranscriptionState.COMPLETED || preview == null) {
+                    Spacer(Modifier.height(4.dp))
+                    StateLabel(summary.transcriptionState, hasText = preview != null)
+                }
+                if (entry.status == EntryStatus.INTERRUPTED) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Outlined.ErrorOutline, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.state_interrupted), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            if (onTrash != null) {
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options)) }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.move_to_trash)) }, onClick = {
+                            menu = false
+                            onTrash()
+                        })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SectionHeader(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(horizontal = 4.dp, vertical = 8.dp),
+    )
+}
+
+@Composable
+fun EmptyState(title: String, body: String, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text(title, style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(6.dp))
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.headlineLarge, modifier = modifier.padding(horizontal = 20.dp, vertical = 16.dp))
+}

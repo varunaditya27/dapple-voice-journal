@@ -39,6 +39,9 @@ private val LightColors = lightColorScheme(
     onError = Palette.Paper,
     errorContainer = Palette.Peach,
     onErrorContainer = Palette.Cocoa,
+    inverseSurface = Palette.Cocoa,
+    inverseOnSurface = Palette.Paper,
+    inversePrimary = Palette.Peach,
 )
 
 private val DarkColors = darkColorScheme(
@@ -67,6 +70,9 @@ private val DarkColors = darkColorScheme(
     outlineVariant = Palette.NightHairline,
     error = Palette.Coral,
     onError = Palette.NightBase,
+    inverseSurface = Palette.NightText,
+    inverseOnSurface = Palette.NightBase,
+    inversePrimary = Palette.CoralInk,
 )
 
 private val DappleShapes = Shapes(

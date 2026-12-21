@@ -47,4 +47,75 @@
     <string name="notif_recording">Recording</string>
     <string name="notif_paused">Paused</string>
     <string name="notif_stop">Stop</string>
+
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="untitled">Recording, %1$s</string>
+    <string name="memories_title">Memories</string>
+    <string name="memories_empty_title">No memories yet.</string>
+    <string name="memories_empty_body">Tap record to capture your first moment.</string>
+    <string name="recent_memories">Recent memories</string>
+    <string name="view_all">View all</string>
+    <string name="calendar_show">Show calendar</string>
+    <string name="calendar_hide">Show list</string>
+    <string name="month_previous">Previous month</string>
+    <string name="month_next">Next month</string>
+    <string name="more_options">More options</string>
+    <string name="move_to_trash">Move to Trash</string>
+    <string name="moved_to_trash">Moved to Trash</string>
+    <string name="undo">Undo</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="seek">Seek</string>
+
+    <string name="state_pending">Waiting to transcribe</string>
+    <string name="state_processing">Transcribing</string>
+    <string name="state_retry">Will try again shortly</string>
+    <string name="state_failed">Transcription failed</string>
+    <string name="state_no_speech">No speech found</string>
+    <string name="state_interrupted">Stopped early</string>
+    <string name="transcribing_title">Transcribing...</string>
+    <string name="transcribing_body">Turning your voice into words.</string>
+    <string name="retry">Retry</string>
+
+    <string name="entry_title_hint">Title</string>
+    <string name="entry_transcript">Transcript</string>
+    <string name="entry_edit">Edit</string>
+    <string name="entry_save">Save</string>
+    <string name="entry_discard_edit">Cancel</string>
+    <string name="entry_showing_original">Showing the original transcript</string>
+    <string name="entry_showing_edited">Edited %1$s</string>
+    <string name="entry_view_original">View original</string>
+    <string name="entry_view_current">View current</string>
+    <string name="entry_history">History</string>
+    <string name="entry_revision_original">Original, %1$s</string>
+    <string name="entry_revision_edit">Edit %1$d, %2$s</string>
+    <string name="entry_audio_missing">The audio file for this memory is missing.</string>
+    <string name="entry_recorded">Recorded %1$s</string>
+    <string name="entry_not_found">This memory is no longer here.</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+
+    <string name="search_hint">Search your memories</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_dates">Dates</string>
+    <string name="search_dates_clear">Clear dates</string>
+    <string name="search_empty_title">Nothing here.</string>
+    <string name="search_empty_body">Try a different search or date.</string>
+    <string name="search_start">Search by word or "exact phrase".</string>
+    <string name="apply">Apply</string>
+
+    <string name="trash_title">Trash</string>
+    <string name="trash_empty_title">Trash is empty.</string>
+    <string name="trash_empty_body">Memories you delete wait here until you remove them.</string>
+    <string name="trash_restore">Restore</string>
+    <string name="trash_delete_forever">Delete forever</string>
+    <string name="trash_empty_action">Empty Trash</string>
+    <string name="trash_delete_title">Delete forever?</string>
+    <string name="trash_delete_body">The recording and its transcript will be removed from this phone. This cannot be undone.</string>
+    <string name="trash_empty_confirm_title">Empty Trash?</string>
+    <string name="trash_empty_confirm_body">Every memory in Trash will be removed from this phone. This cannot be undone.</string>
+    <string name="trash_deleted_on">Deleted %1$s</string>
+    <string name="settings_trash">Trash</string>
+    <string name="settings_trash_hint">Deleted memories wait here until you remove them.</string>
 </resources>
