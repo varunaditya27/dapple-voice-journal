@@ -1,5 +1,7 @@
 package com.varunaditya27.dapple.presentation.memories
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.varunaditya27.dapple.core.design.components.appear
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -13,7 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FormatListBulleted
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.varunaditya27.dapple.core.design.components.IconButton
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -84,10 +86,10 @@ fun MemoriesScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
                     ) {
                         loaded.forEach { group ->
                             item(key = group.date.toString()) { SectionHeader(dateHeader(group.date)) }
-                            items(group.entries, key = { it.entry.id }) { summary ->
+                            itemsIndexed(group.entries, key = { _, it -> it.entry.id }) { index, summary ->
                                 EntryRow(
                                     summary,
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem().appear(index),
                                     onOpen = { onOpenEntry(summary.entry.id, false) },
                                     onPlay = { onOpenEntry(summary.entry.id, true) },
                                     onTrash = {

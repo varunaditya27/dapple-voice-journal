@@ -2,6 +2,8 @@ package com.varunaditya27.dapple.presentation.navigation
 
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -75,6 +77,13 @@ object Routes {
 
 private val BAR_HEIGHT = 100.dp
 
+/** +1 when moving to a tab on the right, -1 to the left, 0 when either end is not a tab. */
+private fun tabDirection(from: String?, to: String?): Int {
+    val a = tabs.indexOfFirst { it.route == from }
+    val b = tabs.indexOfFirst { it.route == to }
+    return if (a < 0 || b < 0) 0 else (b - a).coerceIn(-1, 1)
+}
+
 private data class Tab(val route: String, val label: Int, val icon: ImageVector)
 
 private val tabs = listOf(
@@ -144,8 +153,16 @@ fun DappleApp(pendingAction: String?, onActionHandled: () -> Unit) {
                 nav,
                 startDestination = Routes.HOME,
                 modifier = Modifier.fillMaxSize(),
-                enterTransition = { fadeIn(effects) + scaleIn(spatial, initialScale = 0.96f) },
-                exitTransition = { fadeOut(effects) },
+                enterTransition = {
+                    val dir = tabDirection(initialState.destination.route, targetState.destination.route)
+                    if (dir != 0) slideInHorizontally(motion.defaultSpatialSpec()) { dir * it / 3 } + fadeIn(effects) + scaleIn(spatial, initialScale = 0.94f)
+                    else fadeIn(effects) + scaleIn(spatial, initialScale = 0.96f)
+                },
+                exitTransition = {
+                    val dir = tabDirection(initialState.destination.route, targetState.destination.route)
+                    if (dir != 0) slideOutHorizontally(motion.defaultSpatialSpec()) { -dir * it / 3 } + fadeOut(effects) + scaleOut(spatial, targetScale = 0.94f)
+                    else fadeOut(effects)
+                },
                 popEnterTransition = { fadeIn(effects) },
                 popExitTransition = { fadeOut(effects) + scaleOut(spatial, targetScale = 0.96f) },
             ) {

@@ -30,7 +30,7 @@ import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.varunaditya27.dapple.core.design.components.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -170,6 +170,9 @@ fun EntryRow(
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     val rule = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+    val still = com.varunaditya27.dapple.core.design.components.rememberReducedMotion()
+    val drawn = remember { androidx.compose.animation.core.Animatable(if (still) 1f else 0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (!still) drawn.animateTo(1f, androidx.compose.animation.core.tween(900, 120, androidx.compose.animation.core.FastOutSlowInEasing)) }
     Row(modifier.fillMaxWidth().padding(start = 6.dp, top = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text,
@@ -177,7 +180,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onBackground,
         )
         Canvas(Modifier.weight(1f).height(2.dp).padding(start = 12.dp, end = 6.dp)) {
-            drawLine(rule, Offset(0f, 1.dp.toPx()), Offset(size.width, 1.dp.toPx()), 1.5.dp.toPx(), StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 7.dp.toPx())))
+            drawLine(rule, Offset(0f, 1.dp.toPx()), Offset(size.width * drawn.value, 1.dp.toPx()), 1.5.dp.toPx(), StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 7.dp.toPx())))
         }
     }
 }

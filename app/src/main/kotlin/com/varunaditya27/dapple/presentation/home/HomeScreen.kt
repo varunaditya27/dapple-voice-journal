@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.home
 
+import com.varunaditya27.dapple.core.design.components.appear
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,10 +15,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.varunaditya27.dapple.core.design.components.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.varunaditya27.dapple.core.design.components.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -112,9 +113,10 @@ fun HomeScreen(
             }
             Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                recent!!.take(HOME_ROWS).forEach { summary ->
+                recent!!.take(HOME_ROWS).forEachIndexed { index, summary ->
                     EntryRow(
                         summary,
+                        modifier = Modifier.appear(index + 2),
                         onOpen = { onOpenEntry(summary.entry.id, false) },
                         onPlay = { onOpenEntry(summary.entry.id, true) },
                         onTrash = { vm.trash(summary.entry.id) },

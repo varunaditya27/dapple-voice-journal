@@ -11,8 +11,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.varunaditya27.dapple.core.design.components.pressable
+import com.varunaditya27.dapple.core.design.components.squish
 import androidx.compose.ui.draw.shadow
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -68,10 +74,12 @@ fun Modifier.grain(dark: Boolean): Modifier = drawBehind {
 fun DappleButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
     val ink = MaterialTheme.colorScheme.primary
     val lit = remember(ink) { androidx.compose.ui.graphics.lerp(ink, Color.White, 0.14f) }
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = if (enabled) modifier.background(Brush.verticalGradient(listOf(lit, ink)), CircleShape) else modifier,
+        interactionSource = source,
+        modifier = (if (enabled) modifier.background(Brush.verticalGradient(listOf(lit, ink)), CircleShape) else modifier).squish(source, 0.9f),
         colors = ButtonDefaults.buttonColors(containerColor = if (enabled) Color.Transparent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
         content = content,
     )
@@ -83,9 +91,19 @@ fun DappleChip(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modi
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
     val ink = if (selected) Palette.Cocoa else MaterialTheme.colorScheme.onSurfaceVariant
     val fill = if (selected) Modifier.background(Brush.verticalGradient(listOf(Palette.Butter, Palette.Apricot.copy(alpha = 0.8f)))) else Modifier.sheen()
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    androidx.compose.runtime.LaunchedEffect(selected) {
+        if (selected) {
+            pop.snapTo(0.88f)
+            pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.3f, stiffness = 500f))
+        }
+    }
     androidx.compose.material3.Surface(
-        onClick = onClick,
-        modifier = modifier.minimumInteractiveComponentSize(),
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+            .pressable(role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
+            .semantics { this.selected = selected },
         shape = shape,
         color = if (selected) Color.Transparent else MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color.Transparent else MaterialTheme.colorScheme.outlineVariant),
@@ -108,12 +126,15 @@ fun DappleChip(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modi
 fun DappleSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val ink = MaterialTheme.colorScheme.primary
     val lit = remember(ink) { androidx.compose.ui.graphics.lerp(ink, Color.White, 0.18f) }
-    val offset by androidx.compose.animation.core.animateDpAsState(if (checked) 22.dp else 0.dp, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "thumb")
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val thumbW by androidx.compose.animation.core.animateDpAsState(if (pressed) 32.dp else 24.dp, MaterialTheme.motionScheme.fastSpatialSpec(), label = "thumbW")
+    val offset by androidx.compose.animation.core.animateDpAsState(if (checked) 22.dp - (thumbW - 24.dp) else 0.dp, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "thumb")
     val track = if (checked) Modifier.background(Brush.verticalGradient(listOf(lit, ink))) else Modifier.background(MaterialTheme.colorScheme.surfaceVariant).sheen()
     androidx.compose.foundation.layout.Box(
         modifier
             .minimumInteractiveComponentSize()
-            .toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(checked, interactionSource = source, indication = null, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onCheckedChange)
             .size(52.dp, 32.dp)
             .clip(CircleShape)
             .then(track)
@@ -124,7 +145,7 @@ fun DappleSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier:
             Modifier
                 .padding(start = 4.dp)
                 .offset(x = offset)
-                .size(24.dp)
+                .size(thumbW, 24.dp)
                 .shadow(3.dp, CircleShape)
                 .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFFFEADB))), CircleShape),
         )

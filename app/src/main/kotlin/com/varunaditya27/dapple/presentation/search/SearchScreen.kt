@@ -1,5 +1,7 @@
 package com.varunaditya27.dapple.presentation.search
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.varunaditya27.dapple.core.design.components.appear
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -25,12 +27,12 @@ import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.varunaditya27.dapple.core.design.components.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.varunaditya27.dapple.core.design.components.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -123,9 +125,10 @@ fun SearchScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 4.dp + LocalBarInset.current),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(list, key = { it.summary.entry.id }) { result ->
+                itemsIndexed(list, key = { _, it -> it.summary.entry.id }) { index, result ->
                     EntryRow(
                         result.summary,
+                        modifier = Modifier.appear(index),
                         onOpen = { onOpenEntry(result.summary.entry.id, false) },
                         onPlay = { onOpenEntry(result.summary.entry.id, true) },
                         onTrash = null,

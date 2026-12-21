@@ -31,7 +31,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.varunaditya27.dapple.core.design.components.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -184,7 +184,10 @@ private fun SavedPanel(interrupted: Boolean, onDone: () -> Unit) {
     LaunchedEffect(Unit) { shown = true }
     val pop by animateFloatAsState(if (shown) 1f else 0.85f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "pop")
     val fade by animateFloatAsState(if (shown) 1f else 0f, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "fade")
-    Illustration(R.drawable.illus_cat, Modifier.padding(horizontal = 32.dp).graphicsLayer { scaleX = pop; scaleY = pop; alpha = fade })
+    androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+        LightBurst(Modifier.matchParentSize())
+        Illustration(R.drawable.illus_cat, Modifier.padding(horizontal = 32.dp).graphicsLayer { scaleX = pop; scaleY = pop; alpha = fade })
+    }
     Spacer(Modifier.height(8.dp))
     Text(
         stringResource(if (interrupted) R.string.record_saved_interrupted else R.string.record_saved),
@@ -233,4 +236,23 @@ private fun LiveDot(live: Boolean) {
         label = "live-alpha",
     )
     Box(Modifier.size(10.dp).graphicsLayer { this.alpha = if (live && !still) alpha else 1f }.background(if (live) Palette.Flame else Palette.CocoaSoft, CircleShape))
+}
+
+/** Saving sends a ring of light outward, once. */
+@Composable
+private fun LightBurst(modifier: Modifier = Modifier) {
+    val still = com.varunaditya27.dapple.core.design.components.rememberReducedMotion()
+    val spread = remember { androidx.compose.animation.core.Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) { if (!still) spread.animateTo(1f, tween(1100, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    androidx.compose.foundation.Canvas(modifier) {
+        val p = spread.value
+        val count = 18
+        for (i in 0 until count) {
+            val angle = Math.toRadians(i * 360.0 / count + (i % 2) * 9.0)
+            val reach = 150.dp.toPx() * (if (i % 2 == 0) 1f else 0.72f) * p
+            val at = center + androidx.compose.ui.geometry.Offset((kotlin.math.cos(angle) * reach).toFloat(), (kotlin.math.sin(angle) * reach).toFloat())
+            val colour = if (i % 3 == 0) Palette.Poppy else if (i % 3 == 1) Palette.Apricot else Palette.Butter
+            drawCircle(colour.copy(alpha = (1f - p * p)), (3f + 4f * (1f - p)) * density, at)
+        }
+    }
 }

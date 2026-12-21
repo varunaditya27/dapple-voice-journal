@@ -33,6 +33,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -63,7 +66,23 @@ fun RecordButton(
         1f
     }
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val idleClock = rememberInfiniteTransition(label = "idle")
+    val still = rememberReducedMotion()
+    val ripple by idleClock.animateFloat(0f, 1f, infiniteRepeatable(tween(3400, easing = LinearEasing)), label = "ripple")
+    val breath by idleClock.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breath")
+    val idle = mode == RecordButtonMode.Idle && !still
     Box(modifier.size(size * 1.2f), contentAlignment = Alignment.Center) {
+        if (idle) {
+            for (offset in listOf(0f, 0.5f)) {
+                val p = (ripple + offset) % 1f
+                Box(
+                    Modifier
+                        .size(size * 0.93f)
+                        .graphicsLayer { scaleX = 1f + 0.42f * p; scaleY = 1f + 0.42f * p; alpha = 0.5f * (1f - p) }
+                        .border(2.dp, Palette.Flame, CircleShape),
+                )
+            }
+        }
         if (mode == RecordButtonMode.Recording) {
             Box(
                 Modifier
@@ -78,6 +97,7 @@ fun RecordButton(
             Modifier
                 .flies("record-disc")
                 .size(size * 0.93f)
+                .graphicsLayer { if (idle) { scaleX = 1f + 0.03f * breath; scaleY = 1f + 0.03f * breath } }
                 .shadow(14.dp, CircleShape, ambientColor = Palette.Flame, spotColor = Palette.Flame)
                 .clip(CircleShape)
                 .background(Brush.radialGradient(listOf(Palette.Flame, Palette.FlameDeep)))
