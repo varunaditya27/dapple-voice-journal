@@ -80,7 +80,7 @@ fun RecordButton(
                 .size(size * 0.93f)
                 .shadow(14.dp, CircleShape, ambientColor = Palette.Flame, spotColor = Palette.Flame)
                 .clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Palette.FlameLight, Palette.Flame)))
+                .background(Brush.radialGradient(listOf(Palette.Flame, Palette.FlameDeep)))
                 .border(3.dp, Palette.Paper, CircleShape)
                 .semantics {
                     contentDescription = label

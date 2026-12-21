@@ -147,7 +147,6 @@
     <string name="retry_all">Retry all</string>
 
     <string name="section_storage">Storage</string>
-    <string name="storage_total">%1$s used by Dapple</string>
 
     <string name="section_backup">Backup</string>
     <string name="backup_hint">Your memories live only on this phone. If the phone is lost or Dapple is removed, they are gone unless you saved a backup.</string>

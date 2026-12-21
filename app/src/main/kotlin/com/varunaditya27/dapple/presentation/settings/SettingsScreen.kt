@@ -175,12 +175,6 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTrash: () -> Unit) {
                         pluralStringResource(R.plurals.storage_summary, it.entryCount, it.entryCount, Formatter.formatShortFileSize(context, it.audioBytes)),
                         Modifier.padding(horizontal = 20.dp),
                     )
-                    Text(
-                        stringResource(R.string.storage_total, Formatter.formatShortFileSize(context, it.totalBytes)),
-                        Modifier.padding(horizontal = 20.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
             }
 

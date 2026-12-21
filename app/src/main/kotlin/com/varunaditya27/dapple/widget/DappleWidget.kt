@@ -2,6 +2,7 @@ package com.varunaditya27.dapple.widget
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -53,14 +54,14 @@ class DappleWidget : GlanceAppWidget() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    GlanceModifier.size(44.dp).background(ColorProvider(day = Palette.Coral, night = Palette.Coral)).cornerRadius(22.dp),
+                    GlanceModifier.size(44.dp).background(ColorProvider(day = Palette.FlameDeep, night = Palette.FlameDeep)).cornerRadius(22.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
                         ImageProvider(R.drawable.ic_mic),
                         contentDescription = null,
                         modifier = GlanceModifier.size(24.dp),
-                        colorFilter = ColorFilter.tint(ColorProvider(day = Palette.Cocoa, night = Palette.Cocoa)),
+                        colorFilter = ColorFilter.tint(ColorProvider(day = Color.White, night = Color.White)),
                     )
                 }
                 Spacer(GlanceModifier.width(10.dp))
