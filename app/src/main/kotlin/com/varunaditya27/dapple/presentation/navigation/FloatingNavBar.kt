@@ -53,7 +53,7 @@ fun FloatingNavBar(items: List<NavItem>, currentRoute: String?, onSelect: (Strin
     val hourTint = remember { hourColors(LocalTime.now().hour) }
     Box(
         modifier.fillMaxWidth()
-            .background(Brush.verticalGradient(0f to Color.Transparent, 0.4f to ground.copy(alpha = 0.95f), 1f to ground))
+            .background(Brush.verticalGradient(0f to Color.Transparent, 0.22f to ground.copy(alpha = 0.97f), 1f to ground))
             .navigationBarsPadding()
             .padding(start = 28.dp, end = 28.dp, top = 28.dp, bottom = 12.dp),
         contentAlignment = Alignment.Center,
