@@ -65,6 +65,9 @@ object DappleText {
     val Greeting = TextStyle(
         fontFamily = Lora, fontWeight = FontWeight.Medium, fontStyle = FontStyle.Italic, fontSize = 34.sp, lineHeight = 40.sp,
     )
+    val Transcript = TextStyle(
+        fontFamily = Lora, fontWeight = FontWeight.Normal, fontSize = 19.sp, lineHeight = 31.sp,
+    )
     val Tagline = TextStyle(
         fontFamily = Lora, fontWeight = FontWeight.Medium, fontStyle = FontStyle.Italic, fontSize = 18.sp, lineHeight = 26.sp,
     )

@@ -1,5 +1,11 @@
 package com.varunaditya27.dapple.presentation.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,6 +17,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,25 +50,33 @@ fun FloatingNavBar(items: List<NavItem>, currentRoute: String?, onSelect: (Strin
             Row(Modifier.padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 items.forEach { item ->
                     val selected = item.route == currentRoute
+                    val ink by animateColorAsState(
+                        if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        MaterialTheme.motionScheme.defaultEffectsSpec(),
+                        label = "ink",
+                    )
+                    val fill by animateColorAsState(
+                        if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                        MaterialTheme.motionScheme.defaultEffectsSpec(),
+                        label = "fill",
+                    )
                     Row(
                         Modifier
                             .clip(RoundedCornerShape(26.dp))
-                            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
-                            .clickable { onSelect(item.route) }
-                            .semantics { role = Role.Tab; this.selected = selected }
-                            .padding(horizontal = 18.dp, vertical = 12.dp),
+                            .background(fill)
+                            .clickable(onClickLabel = item.label) { onSelect(item.route) }
+                            .semantics(mergeDescendants = true) { role = Role.Tab; this.selected = selected; contentDescription = item.label }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(
-                            item.icon, null, Modifier.size(22.dp),
-                            tint = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            item.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Icon(item.icon, null, Modifier.size(22.dp), tint = ink)
+                        AnimatedVisibility(
+                            visible = selected,
+                            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()),
+                        ) {
+                            Text(item.label, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelMedium, color = ink, maxLines = 1)
+                        }
                     }
                 }
             }

@@ -72,7 +72,7 @@ fun SearchScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
         OutlinedTextField(
             query,
             onValueChange = { vm.query.value = it },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             placeholder = { Text(stringResource(R.string.search_hint)) },
             leadingIcon = { Icon(Icons.Outlined.Search, null) },
             trailingIcon = {
@@ -90,7 +90,7 @@ fun SearchScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
             ),
         )
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val active = from != null
             FilterChip(
                 selected = active,
@@ -113,7 +113,7 @@ fun SearchScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
             list.isEmpty() -> EmptyState(stringResource(R.string.search_empty_title), stringResource(R.string.search_empty_body), art = R.drawable.illus_polaroid)
             else -> LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(list, key = { it.summary.entry.id }) { result ->

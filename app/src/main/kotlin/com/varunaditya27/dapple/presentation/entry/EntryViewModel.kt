@@ -11,9 +11,16 @@ import com.varunaditya27.dapple.domain.repository.TranscriptionQueue
 import com.varunaditya27.dapple.presentation.common.container
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
+
+sealed interface EntryState {
+    data object Loading : EntryState
+    data object Missing : EntryState
+    data class Ready(val detail: EntryDetail) : EntryState
+}
 
 class EntryViewModel(
     private val id: String,
@@ -21,8 +28,9 @@ class EntryViewModel(
     private val queue: TranscriptionQueue,
     private val storage: AudioStorage,
 ) : ViewModel() {
-    val detail: StateFlow<EntryDetail?> = repository.observeDetail(id)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val state: StateFlow<EntryState> = repository.observeDetail(id)
+        .map { if (it == null) EntryState.Missing else EntryState.Ready(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EntryState.Loading)
 
     fun audioFile(relativePath: String): File = storage.resolve(relativePath)
 

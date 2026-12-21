@@ -1,5 +1,28 @@
 package com.varunaditya27.dapple.presentation.entry
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import com.varunaditya27.dapple.core.design.hourColors
+import com.varunaditya27.dapple.presentation.common.dateHeader
+import com.varunaditya27.dapple.presentation.common.timeLabel
+import java.time.LocalTime
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import com.varunaditya27.dapple.core.design.Palette
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,46 +76,74 @@ import com.varunaditya27.dapple.domain.model.TranscriptionState
 import com.varunaditya27.dapple.presentation.common.EmptyState
 import com.varunaditya27.dapple.presentation.common.Illustration
 import com.varunaditya27.dapple.presentation.common.StateLabel
+import com.varunaditya27.dapple.presentation.common.capturedAt
 import com.varunaditya27.dapple.presentation.common.dateTimeLabel
 import com.varunaditya27.dapple.presentation.common.displayTitle
 import com.varunaditya27.dapple.presentation.common.epochLabel
-import com.varunaditya27.dapple.core.time.formatDuration
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (String) -> Unit) {
     val vm: EntryViewModel = viewModel(key = id, factory = EntryViewModel.factory(id))
-    val detail by vm.detail.collectAsStateWithLifecycle()
+    val state by vm.state.collectAsStateWithLifecycle()
 
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    var editing by rememberSaveable(id) { mutableStateOf(false) }
+    var draft by rememberSaveable(id) { mutableStateOf("") }
+    val ready = (state as? EntryState.Ready)?.detail
+    val sky by animateColorAsState(
+        hourColors(ready?.entry?.capturedAt()?.hour ?: LocalTime.now().hour).first.copy(alpha = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) 0.16f else 0.5f),
+        MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "sky",
+    )
+    val page = MaterialTheme.colorScheme.background
+    val statusBar = WindowInsets.statusBars.getTop(LocalDensity.current).toFloat()
+    Column(
+        Modifier
+            .fillMaxSize()
+            // The sky also paints the strip behind the status bar, so there is no seam.
+            .drawBehind {
+                val top = Offset(0f, -statusBar)
+                val area = Size(size.width, size.height + statusBar)
+                drawRect(page, top, area)
+                drawRect(Brush.verticalGradient(0f to sky, 0.45f to Color.Transparent, startY = -statusBar, endY = size.height), top, area)
+            },
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+            Spacer(Modifier.weight(1f))
+            if (ready?.current != null && !editing) {
+                IconButton(onClick = {
+                    draft = ready.current?.text.orEmpty()
+                    editing = true
+                }) { Icon(Icons.Outlined.Edit, stringResource(R.string.entry_edit)) }
+            }
             IconButton(
                 onClick = {
                     vm.trash()
                     onTrashed(id)
                     onBack()
                 },
-                enabled = detail != null,
+                enabled = state is EntryState.Ready,
             ) { Icon(Icons.Outlined.DeleteOutline, stringResource(R.string.move_to_trash)) }
         }
-        val d = detail
-        if (d == null) {
-            EmptyState(stringResource(R.string.entry_not_found), "")
-            return@Column
+        val d = when (val s = state) {
+            EntryState.Loading -> return@Column
+            EntryState.Missing -> {
+                EmptyState(stringResource(R.string.entry_not_found), "")
+                return@Column
+            }
+            is EntryState.Ready -> s.detail
         }
 
-        var editing by rememberSaveable(id) { mutableStateOf(false) }
         var viewingRevision by rememberSaveable(id) { mutableStateOf<Int?>(null) }
         var showHistory by rememberSaveable(id) { mutableStateOf(false) }
-        var draft by rememberSaveable(id) { mutableStateOf("") }
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             TitleField(d, vm::setTitle)
             Spacer(Modifier.height(4.dp))
             Text(
-                stringResource(R.string.entry_recorded, d.entry.dateTimeLabel()) + "  ·  " + formatDuration(d.audio?.durationMs ?: 0L),
-                style = DappleText.Meta,
+                stringResource(R.string.entry_when, dateHeader(d.entry.capturedAt().toLocalDate()), d.entry.timeLabel()),
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (d.entry.status == EntryStatus.INTERRUPTED) {
@@ -102,24 +153,26 @@ fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (S
             Spacer(Modifier.height(16.dp))
             val audio = d.audio
             if (audio != null && audio.integrity == IntegrityStatus.OK && vm.audioFile(audio.relativePath).exists()) {
-                AudioPlayer(vm.audioFile(audio.relativePath), audio.durationMs, autoplay)
+                AudioPlayer(vm.audioFile(audio.relativePath), audio.durationMs, autoplay, orbKey = "orb-${d.entry.id}", hour = d.entry.capturedAt().hour)
             } else {
                 Text(stringResource(R.string.entry_audio_missing), color = MaterialTheme.colorScheme.error)
             }
-            Spacer(Modifier.height(24.dp))
-            Text(stringResource(R.string.entry_transcript), style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(20.dp))
 
             val shown = d.revisions.firstOrNull { it.revisionNumber == viewingRevision } ?: d.current
             when {
                 editing -> {
-                    BasicTextField(
-                        draft,
-                        onValueChange = { draft = it },
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    val focus = remember { FocusRequester() }
+                    LaunchedEffect(Unit) { focus.requestFocus() }
+                    Page(editing = true) {
+                        BasicTextField(
+                            draft,
+                            onValueChange = { draft = it },
+                            textStyle = DappleText.Transcript.copy(color = MaterialTheme.colorScheme.onSurface),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                        )
+                    }
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = {
@@ -131,11 +184,13 @@ fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (S
                     }
                 }
                 shown != null -> {
-                    SelectionContainer {
-                        Text(
-                            shown.text.ifBlank { stringResource(R.string.state_no_speech) },
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
+                    Page {
+                        SelectionContainer {
+                            Text(
+                                shown.text.ifBlank { stringResource(R.string.state_no_speech) },
+                                style = DappleText.Transcript,
+                            )
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     if (shown.isOriginal && d.revisions.size > 1) {
@@ -143,12 +198,8 @@ fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (S
                     } else if (!shown.isOriginal) {
                         Text(stringResource(R.string.entry_showing_edited, epochLabel(shown.createdAt)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(onClick = {
-                            draft = d.current?.text.orEmpty()
-                            editing = true
-                        }) { Text(stringResource(R.string.entry_edit)) }
-                        if (d.revisions.size > 1) {
+                    if (d.revisions.size > 1) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             TextButton(onClick = {
                                 viewingRevision = if (shown.isOriginal) null else d.original?.revisionNumber
                             }) { Text(stringResource(if (shown.isOriginal) R.string.entry_view_current else R.string.entry_view_original)) }
@@ -196,7 +247,7 @@ private fun TitleField(detail: EntryDetail, onSave: (String) -> Unit) {
     BasicTextField(
         text,
         onValueChange = { text = it },
-        textStyle = MaterialTheme.typography.headlineMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+        textStyle = MaterialTheme.typography.headlineLarge.copy(color = MaterialTheme.colorScheme.onSurface),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { commit() }),
@@ -231,4 +282,15 @@ private fun TranscriptionStatus(state: TranscriptionState, error: String?, onRet
             TranscriptionState.COMPLETED -> Text(stringResource(R.string.state_no_speech), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/** The words sit on a paper page, like a journal. */
+@Composable
+private fun Page(editing: Boolean = false, content: @Composable () -> Unit) {
+    Surface(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(if (editing) 2.dp else 1.dp, if (editing) Palette.Flame else MaterialTheme.colorScheme.outlineVariant),
+    ) { Box(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) { content() } }
 }

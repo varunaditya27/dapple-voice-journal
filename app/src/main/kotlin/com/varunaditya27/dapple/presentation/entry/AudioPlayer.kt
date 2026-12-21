@@ -1,6 +1,16 @@
 package com.varunaditya27.dapple.presentation.entry
 
 import android.net.Uri
+import com.varunaditya27.dapple.core.design.hourColors
+import com.varunaditya27.dapple.core.design.flies
+import com.varunaditya27.dapple.core.design.components.pressable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -29,8 +39,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -63,7 +71,7 @@ import kotlinx.coroutines.delay
 import java.io.File
 
 @Composable
-fun AudioPlayer(file: File, durationMs: Long, autoplay: Boolean, modifier: Modifier = Modifier) {
+fun AudioPlayer(file: File, durationMs: Long, autoplay: Boolean, orbKey: String, hour: Int, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val player = remember(file) {
         ExoPlayer.Builder(context)
@@ -122,15 +130,19 @@ fun AudioPlayer(file: File, durationMs: Long, autoplay: Boolean, modifier: Modif
         shadowElevation = 6.dp,
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilledIconButton(
-                onClick = { if (playing) player.pause() else player.play() },
-                Modifier.size(52.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(containerColor = Palette.Flame, contentColor = Color.White),
+            val (orbFrom, orbTo) = hourColors(hour)
+            val toggleLabel = stringResource(if (playing) R.string.pause else R.string.play)
+            Box(
+                Modifier
+                    .flies(orbKey)
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(Brush.linearGradient(listOf(orbFrom, orbTo)))
+                    .pressable { if (playing) player.pause() else player.play() }
+                    .semantics { contentDescription = toggleLabel },
+                contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    stringResource(if (playing) R.string.pause else R.string.play),
-                )
+                Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = Palette.Cocoa)
             }
             val fraction = (position.toFloat() / total).coerceIn(0f, 1f)
             Scrubber(

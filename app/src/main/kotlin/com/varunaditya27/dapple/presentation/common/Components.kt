@@ -61,6 +61,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import com.varunaditya27.dapple.core.design.components.BrushStroke
+import com.varunaditya27.dapple.core.design.flies
+import com.varunaditya27.dapple.core.design.components.pressable
 import com.varunaditya27.dapple.core.design.hourColors
 import com.varunaditya27.dapple.R
 import com.varunaditya27.dapple.core.design.DappleText
@@ -107,16 +109,16 @@ fun EntryRow(
         modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(onClick = onOpen),
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(24.dp),
-        shadowElevation = 3.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.Top) {
             Box(
                 Modifier
+                    .flies("orb-${entry.id}")
                     .size(48.dp)
                     .clip(CircleShape)
                     .background(Brush.linearGradient(listOf(orbFrom, orbTo)))
-                    .clickable(onClick = onPlay)
+                    .pressable(role = null, onClick = onPlay)
                     .semantics { role = Role.Button; contentDescription = playLabel },
                 contentAlignment = Alignment.Center,
             ) {

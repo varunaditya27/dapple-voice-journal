@@ -143,9 +143,10 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTrash: () -> Unit) {
                     ) {
                         RadioButton(selected = settings.whisperModel == model, onClick = null, modifier = Modifier.padding(8.dp))
                         Column(Modifier.padding(vertical = 8.dp)) {
-                            Text(model, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(if (model == "tiny.en") R.string.model_fast else R.string.model_accurate), style = MaterialTheme.typography.titleMedium)
                             Text(
-                                if (models[model] == true) stringResource(R.string.model_ready) else stringResource(R.string.model_missing),
+                                stringResource(if (model == "tiny.en") R.string.model_fast_hint else R.string.model_accurate_hint) + " · " +
+                                    stringResource(if (models[model] == true) R.string.model_ready else R.string.model_missing),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -234,7 +235,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTrash: () -> Unit) {
 
 @Composable
 private fun Section(title: Int, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
         Text(
             stringResource(title),
             Modifier.padding(start = 8.dp, bottom = 10.dp),

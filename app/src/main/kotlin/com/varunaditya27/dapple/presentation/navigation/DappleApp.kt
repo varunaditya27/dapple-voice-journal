@@ -1,11 +1,18 @@
 package com.varunaditya27.dapple.presentation.navigation
 
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -26,7 +33,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
+import com.varunaditya27.dapple.core.design.screen
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
@@ -34,6 +41,7 @@ import com.varunaditya27.dapple.DappleApplication
 import com.varunaditya27.dapple.MainActivity
 import com.varunaditya27.dapple.R
 import com.varunaditya27.dapple.core.design.DappleGround
+import com.varunaditya27.dapple.core.design.LocalSharedTransition
 import com.varunaditya27.dapple.presentation.common.LocalSnackbar
 import com.varunaditya27.dapple.presentation.entry.EntryScreen
 import com.varunaditya27.dapple.presentation.home.HomeScreen
@@ -77,6 +85,9 @@ fun DappleApp(pendingAction: String?, onActionHandled: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val container = (LocalContext.current.applicationContext as DappleApplication).container
+    val motion = MaterialTheme.motionScheme
+    val effects = motion.defaultEffectsSpec<Float>()
+    val spatial = motion.defaultSpatialSpec<Float>()
     val trashedMessage = stringResource(R.string.moved_to_trash)
     val undoLabel = stringResource(R.string.undo)
 
@@ -111,8 +122,18 @@ fun DappleApp(pendingAction: String?, onActionHandled: () -> Unit) {
                 }
             },
         ) { padding ->
-            NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.padding(padding)) {
-                composable(Routes.HOME) {
+            SharedTransitionLayout(Modifier.padding(padding)) {
+              CompositionLocalProvider(LocalSharedTransition provides this) {
+            NavHost(
+                nav,
+                startDestination = Routes.HOME,
+                modifier = Modifier.fillMaxSize(),
+                enterTransition = { fadeIn(effects) + scaleIn(spatial, initialScale = 0.96f) },
+                exitTransition = { fadeOut(effects) },
+                popEnterTransition = { fadeIn(effects) },
+                popExitTransition = { fadeOut(effects) + scaleOut(spatial, targetScale = 0.96f) },
+            ) {
+                screen(Routes.HOME) {
                     HomeScreen(
                         onOpenRecording = { nav.navigate(Routes.record()) { launchSingleTop = true } },
                         onOpenEntry = { id, play -> nav.navigate(Routes.entry(id, play)) },
@@ -120,11 +141,11 @@ fun DappleApp(pendingAction: String?, onActionHandled: () -> Unit) {
                         onOpenSettings = { nav.navigate(Routes.SETTINGS) },
                     )
                 }
-                composable(Routes.MEMORIES) { MemoriesScreen(onOpenEntry = { id, play -> nav.navigate(Routes.entry(id, play)) }) }
-                composable(Routes.SEARCH) { SearchScreen(onOpenEntry = { id, play -> nav.navigate(Routes.entry(id, play)) }) }
-                composable(Routes.SETTINGS) { SettingsScreen(onBack = { nav.popBackStack() }, onOpenTrash = { nav.navigate(Routes.TRASH) }) }
-                composable(Routes.TRASH) { TrashScreen(onBack = { nav.popBackStack() }) }
-                composable(
+                screen(Routes.MEMORIES) { MemoriesScreen(onOpenEntry = { id, play -> nav.navigate(Routes.entry(id, play)) }) }
+                screen(Routes.SEARCH) { SearchScreen(onOpenEntry = { id, play -> nav.navigate(Routes.entry(id, play)) }) }
+                screen(Routes.SETTINGS) { SettingsScreen(onBack = { nav.popBackStack() }, onOpenTrash = { nav.navigate(Routes.TRASH) }) }
+                screen(Routes.TRASH) { TrashScreen(onBack = { nav.popBackStack() }) }
+                screen(
                     Routes.RECORD,
                     arguments = listOf(navArgument("confirmDiscard") { type = NavType.BoolType; defaultValue = false }),
                 ) { entry ->
@@ -133,7 +154,7 @@ fun DappleApp(pendingAction: String?, onActionHandled: () -> Unit) {
                         onClose = { nav.popBackStack() },
                     )
                 }
-                composable(
+                screen(
                     Routes.ENTRY,
                     arguments = listOf(
                         navArgument("id") { type = NavType.StringType },
@@ -154,6 +175,8 @@ fun DappleApp(pendingAction: String?, onActionHandled: () -> Unit) {
                         },
                     )
                 }
+            }
+              }
             }
         }
         // Capture stays possible while locked: the recording screen shows no memories.

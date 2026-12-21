@@ -1,5 +1,14 @@
 package com.varunaditya27.dapple.presentation.recording
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.graphicsLayer
+import com.varunaditya27.dapple.core.design.components.rememberReducedMotion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,18 +91,21 @@ fun RecordingScreen(confirmDiscardOnOpen: Boolean, onClose: () -> Unit) {
                     }
                     val paused = s is RecordingState.Paused
                     val busy = s is RecordingState.Idle || s is RecordingState.Preparing || s is RecordingState.Finalising
-                    Text(
-                        stringResource(
-                            when {
-                                s is RecordingState.Idle || s is RecordingState.Preparing -> R.string.record_status_preparing
-                                s is RecordingState.Finalising -> R.string.record_status_saving
-                                paused -> R.string.record_status_paused
-                                else -> R.string.record_status_recording
-                            },
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LiveDot(live = s is RecordingState.Recording)
+                        Text(
+                            stringResource(
+                                when {
+                                    s is RecordingState.Idle || s is RecordingState.Preparing -> R.string.record_status_preparing
+                                    s is RecordingState.Finalising -> R.string.record_status_saving
+                                    paused -> R.string.record_status_paused
+                                    else -> R.string.record_status_recording
+                                },
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
                     val elapsedLabel = stringResource(R.string.record_elapsed)
                     Text(
@@ -108,27 +120,31 @@ fun RecordingScreen(confirmDiscardOnOpen: Boolean, onClose: () -> Unit) {
                     Waveform(levels, Palette.Coral)
                     Spacer(Modifier.height(40.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RaisedIconButton(
-                            if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                            stringResource(if (paused) R.string.record_resume else R.string.record_pause),
-                            onClick = { if (paused) vm.resume() else vm.pause() },
-                            enabled = !busy,
-                        )
+                        Captioned(stringResource(if (paused) R.string.record_resume else R.string.record_pause)) {
+                            RaisedIconButton(
+                                if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                                stringResource(if (paused) R.string.record_resume else R.string.record_pause),
+                                onClick = { if (paused) vm.resume() else vm.pause() },
+                                enabled = !busy,
+                            )
+                        }
                         RecordButton(
                             mode = if (busy) RecordButtonMode.Busy else RecordButtonMode.Recording,
                             label = stringResource(if (paused) R.string.record_status_paused else R.string.record_status_recording),
                             onClick = null,
                             size = 132.dp,
                         )
-                        RaisedIconButton(
-                            Icons.Rounded.Stop,
-                            stringResource(R.string.record_stop),
-                            onClick = {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                vm.stop()
-                            },
-                            enabled = !busy,
-                        )
+                        Captioned(stringResource(R.string.notif_stop)) {
+                            RaisedIconButton(
+                                Icons.Rounded.Stop,
+                                stringResource(R.string.record_stop),
+                                onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                                    vm.stop()
+                                },
+                                enabled = !busy,
+                            )
+                        }
                     }
                 }
             }
@@ -190,4 +206,25 @@ private fun FailedPanel(reason: FailureReason, onClose: () -> Unit) {
     )
     Spacer(Modifier.height(24.dp))
     Button(onClick = onClose) { Text(stringResource(R.string.fail_close)) }
+}
+
+@Composable
+private fun Captioned(caption: String, button: @Composable () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        button()
+        Text(caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** A small dot that breathes while the microphone is open, so it is clear the phone is listening. */
+@Composable
+private fun LiveDot(live: Boolean) {
+    val still = rememberReducedMotion()
+    val alpha by rememberInfiniteTransition(label = "live").animateFloat(
+        initialValue = 1f,
+        targetValue = 0.35f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "live-alpha",
+    )
+    Box(Modifier.size(10.dp).graphicsLayer { this.alpha = if (live && !still) alpha else 1f }.background(if (live) Palette.Flame else Palette.CocoaSoft, CircleShape))
 }

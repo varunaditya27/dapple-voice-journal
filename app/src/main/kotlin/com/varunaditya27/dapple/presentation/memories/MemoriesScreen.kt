@@ -78,7 +78,7 @@ fun MemoriesScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
                     LazyColumn(
                         Modifier.fillMaxSize(),
                         state = listState,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 4.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         loaded.forEach { group ->
@@ -86,6 +86,7 @@ fun MemoriesScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
                             items(group.entries, key = { it.entry.id }) { summary ->
                                 EntryRow(
                                     summary,
+                                    modifier = Modifier.animateItem(),
                                     onOpen = { onOpenEntry(summary.entry.id, false) },
                                     onPlay = { onOpenEntry(summary.entry.id, true) },
                                     onTrash = {

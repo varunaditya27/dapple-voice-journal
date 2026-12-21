@@ -67,19 +67,18 @@
     <string name="undo">Undo</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
-    <string name="seek">Seek</string>
+    <string name="seek">Position in the recording</string>
 
-    <string name="state_pending">Waiting to transcribe</string>
-    <string name="state_processing">Transcribing</string>
-    <string name="state_retry">Will try again shortly</string>
-    <string name="state_failed">Transcription failed</string>
+    <string name="state_pending">Waiting to turn into words</string>
+    <string name="state_processing">Turning into words</string>
+    <string name="state_retry">Will try again soon</string>
+    <string name="state_failed">Couldn\'t turn into words</string>
     <string name="state_no_speech">No speech found</string>
     <string name="state_interrupted">Stopped early</string>
-    <string name="transcribing_title">Transcribing…</string>
+    <string name="transcribing_title">Listening back…</string>
     <string name="transcribing_body">Turning your voice into words.</string>
     <string name="retry">Retry</string>
-
-    <string name="entry_transcript">Transcript</string>
+    <string name="entry_when">%1$s at %2$s</string>
     <string name="entry_edit">Edit</string>
     <string name="entry_save">Save</string>
     <string name="entry_discard_edit">Cancel</string>
@@ -91,7 +90,6 @@
     <string name="entry_revision_original">Original, %1$s</string>
     <string name="entry_revision_edit">Edit %1$d, %2$s</string>
     <string name="entry_audio_missing">The audio file for this memory is missing.</string>
-    <string name="entry_recorded">Recorded %1$s</string>
     <string name="entry_not_found">This memory is no longer here.</string>
     <string name="back">Back</string>
 
@@ -127,48 +125,52 @@
 
     <string name="section_privacy">Privacy and security</string>
     <string name="lock_title">Lock Dapple</string>
-    <string name="lock_hint">Ask for fingerprint, face or screen lock to open the app. This does not encrypt the files on the phone.</string>
+    <string name="lock_hint">Ask for your fingerprint, face or screen lock to open Dapple. This keeps people out of the app; the files themselves are not scrambled.</string>
     <string name="lock_confirm">Confirm to turn on the lock</string>
     <string name="lock_unavailable">Set up a fingerprint, face or screen lock in the phone settings first.</string>
-    <string name="lock_timeout">Lock after leaving for</string>
+    <string name="lock_timeout">Lock again after</string>
     <string name="lock_timeout_now">Immediately</string>
     <string name="lock_timeout_minutes">%1$d min</string>
     <string name="lock_screen_title">Dapple is locked</string>
     <string name="lock_unlock">Unlock</string>
     <string name="lock_prompt_title">Unlock Dapple</string>
 
-    <string name="section_transcription">Transcription</string>
+    <string name="section_transcription">Voice to words</string>
+    <string name="model_fast">Fast</string>
+    <string name="model_fast_hint">Quicker, less accurate</string>
+    <string name="model_accurate">More accurate</string>
+    <string name="model_accurate_hint">Slower, gets more words right</string>
     <string name="model_ready">Ready</string>
-    <string name="model_missing">Not on this phone</string>
-    <string name="model_missing_hint">Copy ggml-%1$s.bin to Android/data/%2$s/files/models/</string>
+    <string name="model_missing">Not installed yet</string>
+    <string name="model_missing_hint">This needs a speech file, ggml-%1$s.bin. Put it in the phone folder Android/data/%2$s/files/models/</string>
     <string name="retry_all">Retry all</string>
 
     <string name="section_storage">Storage</string>
     <string name="storage_total">%1$s used by Dapple</string>
 
     <string name="section_backup">Backup</string>
-    <string name="backup_hint">Everything lives only on this phone. If the phone is lost or Dapple is uninstalled, the memories are gone unless you exported a backup.</string>
-    <string name="export_title">Export archive</string>
-    <string name="export_hint">A zip with audio, transcripts and readable copies.</string>
-    <string name="export_password_title">Protect with a password?</string>
-    <string name="export_password_body">Optional. Leave it empty for an archive anyone can open. A forgotten password cannot be recovered.</string>
+    <string name="backup_hint">Your memories live only on this phone. If the phone is lost or Dapple is removed, they are gone unless you saved a backup.</string>
+    <string name="export_title">Save a backup</string>
+    <string name="export_hint">One file with your audio, your words and readable copies.</string>
+    <string name="export_password_title">Protect it with a password?</string>
+    <string name="export_password_body">Optional. Without one, anyone who has the file can open it. A forgotten password cannot be recovered.</string>
     <string name="password">Password</string>
     <string name="export_action">Export</string>
-    <string name="import_title">Import archive</string>
-    <string name="import_hint">Adds memories from an archive. Memories already here are never changed.</string>
-    <string name="import_password_title">This archive has a password</string>
+    <string name="import_title">Restore from a backup</string>
+    <string name="import_hint">Adds memories from a backup file. Anything already here stays as it is.</string>
+    <string name="import_password_title">This backup has a password</string>
     <string name="import_wrong_password">That password did not work.</string>
     <string name="import_action">Import</string>
-    <string name="check_title">Check the archive</string>
+    <string name="check_title">Check my recordings</string>
     <string name="check_hint">Looks for missing or damaged audio.</string>
     <string name="working">Working</string>
-    <string name="notice_export_failed">Export failed: %1$s</string>
-    <string name="notice_import_invalid">This archive was not imported: %1$s</string>
+    <string name="notice_export_failed">The backup could not be saved: %1$s</string>
+    <string name="notice_import_invalid">This backup could not be restored: %1$s</string>
     <string name="ok">OK</string>
 
     <string name="section_about">About</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy_body">Dapple has no internet access, no accounts and no analytics. Recording and transcription happen on this phone. Android backup is turned off for the app.</string>
+    <string name="about_privacy_body">Dapple has no internet access, no accounts and no tracking. Recording, and turning your voice into words, both happen on this phone.</string>
     <string name="about_version">Version %1$s</string>
     <string name="widget_record">Record</string>
     <string name="widget_recording">Recording</string>
@@ -179,12 +181,12 @@
         <item quantity="other">%1$d memories, %2$s of audio</item>
     </plurals>
     <plurals name="failed_jobs">
-        <item quantity="one">%1$d memory could not be transcribed</item>
-        <item quantity="other">%1$d memories could not be transcribed</item>
+        <item quantity="one">%1$d memory could not be turned into words</item>
+        <item quantity="other">%1$d memories could not be turned into words</item>
     </plurals>
     <plurals name="notice_export_done">
-        <item quantity="one">Exported %1$d memory and checked the file.</item>
-        <item quantity="other">Exported %1$d memories and checked the file.</item>
+        <item quantity="one">Saved %1$d memory to the backup and checked it.</item>
+        <item quantity="other">Saved %1$d memories to the backup and checked them.</item>
     </plurals>
     <plurals name="notice_import_done">
         <item quantity="one">Added %1$d memory. %2$d already here.</item>
@@ -195,7 +197,7 @@
         <item quantity="other">Checked %1$d recordings. Everything is in place.</item>
     </plurals>
     <plurals name="check_problems">
-        <item quantity="one">Checked %1$d recording.\nMissing audio: %2$d\nDamaged audio: %3$d\nMemories without audio: %4$d\nUnknown files: %5$d</item>
-        <item quantity="other">Checked %1$d recordings.\nMissing audio: %2$d\nDamaged audio: %3$d\nMemories without audio: %4$d\nUnknown files: %5$d</item>
+        <item quantity="one">Checked %1$d recording.\nMissing audio: %2$d\nDamaged audio: %3$d\nMemories without audio: %4$d\nExtra files: %5$d</item>
+        <item quantity="other">Checked %1$d recordings.\nMissing audio: %2$d\nDamaged audio: %3$d\nMemories without audio: %4$d\nExtra files: %5$d</item>
     </plurals>
 </resources>

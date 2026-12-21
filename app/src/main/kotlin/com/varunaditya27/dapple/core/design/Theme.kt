@@ -2,6 +2,7 @@ package com.varunaditya27.dapple.core.design
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -96,6 +97,7 @@ fun DappleTheme(mode: ThemeMode, content: @Composable () -> Unit) {
         colorScheme = if (dark) DarkColors else LightColors,
         typography = DappleTypography,
         shapes = DappleShapes,
+        motionScheme = MotionScheme.standard(),
         content = content,
     )
 }

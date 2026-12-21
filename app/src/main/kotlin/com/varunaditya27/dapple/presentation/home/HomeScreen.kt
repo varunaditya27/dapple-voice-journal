@@ -90,12 +90,12 @@ fun HomeScreen(
         )
         Spacer(Modifier.height(24.dp))
         DayCard(todays, onOpenEntry = { onOpenEntry(it, false) }) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             RecordButton(
                 mode = if (recording) RecordButtonMode.Recording else RecordButtonMode.Idle,
                 label = stringResource(if (recording) R.string.record_stop else R.string.record_start),
                 onClick = if (recording) onOpenRecording else start,
-                size = 152.dp,
+                size = 136.dp,
             )
             Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.record_tap), style = DappleText.Tagline)

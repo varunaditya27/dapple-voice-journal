@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.core.design.components
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -34,12 +35,14 @@ fun RaisedIconButton(
         modifier = modifier.size(size),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(
-                icon,
-                contentDescription,
-                Modifier.size(size * 0.6f),
-                tint = if (enabled) Palette.FlameDeep else Palette.FlameDeep.copy(alpha = 0.38f),
-            )
+            Crossfade(icon, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(), label = "icon") { shown ->
+                Icon(
+                    shown,
+                    contentDescription,
+                    Modifier.size(size * 0.6f),
+                    tint = if (enabled) Palette.FlameDeep else Palette.FlameDeep.copy(alpha = 0.38f),
+                )
+            }
         }
     }
 }
