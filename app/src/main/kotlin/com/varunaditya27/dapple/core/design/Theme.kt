@@ -98,7 +98,7 @@ fun DappleTheme(mode: ThemeMode, content: @Composable () -> Unit) {
         colorScheme = if (dark) DarkColors else LightColors,
         typography = DappleTypography,
         shapes = DappleShapes,
-        motionScheme = MotionScheme.standard(),
+        motionScheme = MotionScheme.expressive(),
         content = content,
     )
 }

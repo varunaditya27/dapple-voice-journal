@@ -204,7 +204,7 @@ fun Illustration(@DrawableRes art: Int, modifier: Modifier = Modifier) {
 
 @Composable
 fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
-    Column(modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+    Column(modifier.padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 16.dp)) {
         Text(text, style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(4.dp))
         BrushStroke()

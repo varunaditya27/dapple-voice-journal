@@ -53,7 +53,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.graphicsLayer
+import com.varunaditya27.dapple.core.design.components.LivingSun
 import com.varunaditya27.dapple.core.design.components.pressable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import kotlinx.coroutines.launch
 import com.varunaditya27.dapple.core.design.components.rememberReducedMotion
 import kotlinx.coroutines.delay
 import java.time.LocalTime
@@ -70,7 +75,7 @@ fun DayCard(todays: List<EntrySummary>, onOpenEntry: (String) -> Unit, modifier:
     ) {
         Box(Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, if (dark) Palette.Poppy.copy(alpha = 0.10f) else Palette.Peach.copy(alpha = 0.45f))))) {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                SunPath(todays, onOpenEntry)
+                SunPath(todays, dark, onOpenEntry)
                 content()
             }
         }
@@ -91,19 +96,26 @@ private fun arcPoint(t: Float, widthDp: Float): Offset {
     return Offset(x0 + (x2 - x0) * t, u * u * BASELINE + 2 * u * t * control + t * t * BASELINE)
 }
 
+private const val TRAVEL_MS = 1600
+
 @Composable
-private fun SunPath(todays: List<EntrySummary>, onOpenEntry: (String) -> Unit) {
-    val now = LocalTime.now()
-    val sunT = (now.hour * 60 + now.minute) / 1440f
+private fun SunPath(todays: List<EntrySummary>, dark: Boolean, onOpenEntry: (String) -> Unit) {
+    val clock = remember { LocalTime.now() }
+    val sunT = (clock.hour * 60 + clock.minute) / 1440f
+    val night = clock.hour < 5 || clock.hour >= 20
     val line = MaterialTheme.colorScheme.outlineVariant
     val inkSoft = MaterialTheme.colorScheme.onSurfaceVariant
     val still = rememberReducedMotion()
-    val breath by rememberInfiniteTransition(label = "sun").animateFloat(
-        initialValue = 0.82f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "breath",
-    )
+    val haptics = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val travel = remember { Animatable(if (still) sunT else 0f) }
+    val flare = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        if (!still) {
+            delay(250)
+            travel.animateTo(sunT, tween(TRAVEL_MS, easing = FastOutSlowInEasing))
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxWidth().height(ARC_HEIGHT.dp)) {
         val w = maxWidth.value
         Canvas(Modifier.fillMaxSize()) {
@@ -116,12 +128,14 @@ private fun SunPath(todays: List<EntrySummary>, onOpenEntry: (String) -> Unit) {
             }
             drawLine(line, Offset(ARC_INSET * d, BASELINE * d), Offset((w - ARC_INSET) * d, BASELINE * d), 1.dp.toPx())
             drawPath(path, Palette.Apricot.copy(alpha = 0.75f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2f * d, 7f * d))))
-            val sun = arcPoint(sunT, w)
-            val centre = Offset(sun.x * d, sun.y * d)
-            val glow = if (still) 1f else breath
-            drawCircle(Brush.radialGradient(listOf(Palette.Butter.copy(alpha = 0.9f * glow), Color.Transparent), centre, 26 * d * glow), 26 * d * glow, centre)
-            drawCircle(Palette.Butter, 8 * d, centre)
-            drawCircle(Palette.Apricot, 8 * d, centre, style = Stroke(2 * d))
+            val head = travel.value
+            val tail = (head - 0.22f).coerceAtLeast(0f)
+            val steps = 28
+            for (i in 0..steps) {
+                val f = i / steps.toFloat()
+                val at = arcPoint(tail + (head - tail) * f, w)
+                drawCircle((if (night) Palette.Lilac else Palette.Butter).copy(alpha = 0.55f * f * f), (1f + 3.5f * f) * d, Offset(at.x * d, at.y * d))
+            }
         }
         listOf(6 to 0.25f, 12 to 0.5f, 18 to 0.75f).forEach { (hour, t) ->
             val x = arcPoint(t, w).x
@@ -129,13 +143,16 @@ private fun SunPath(todays: List<EntrySummary>, onOpenEntry: (String) -> Unit) {
         }
         todays.forEachIndexed { index, summary ->
             val at = summary.entry.capturedAt()
-            val point = arcPoint((at.hour * 60 + at.minute) / 1440f, w)
+            val entryT = (at.hour * 60 + at.minute) / 1440f
+            val point = arcPoint(entryT, w)
             val (from, to) = hourColors(at.hour)
             val label = "${summary.entry.displayTitle()}, ${summary.entry.timeLabel()}"
             val pop = remember(summary.entry.id) { Animatable(0f) }
             LaunchedEffect(summary.entry.id) {
-                delay(180L + index * 90L)
-                pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow))
+                if (still) pop.snapTo(1f) else {
+                    delay(250L + ((entryT / sunT.coerceAtLeast(0.01f)).coerceIn(0f, 1f) * TRAVEL_MS).toLong())
+                    pop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMediumLow))
+                }
             }
             Box(
                 Modifier
@@ -149,5 +166,21 @@ private fun SunPath(todays: List<EntrySummary>, onOpenEntry: (String) -> Unit) {
                 Box(Modifier.size(18.dp).background(Brush.linearGradient(listOf(from, to)), CircleShape).border(2.dp, MaterialTheme.colorScheme.surface, CircleShape))
             }
         }
+        val sunAt = arcPoint(travel.value, w)
+        LivingSun(
+            night = night,
+            onLight = !dark,
+            flare = flare.value,
+            modifier = Modifier
+                .offset(x = (sunAt.x - 38).dp, y = (sunAt.y - 38).dp)
+                .size(76.dp)
+                .pressable(role = null) {
+                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    scope.launch {
+                        flare.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium))
+                        flare.animateTo(0f, tween(900))
+                    }
+                },
+        )
     }
 }

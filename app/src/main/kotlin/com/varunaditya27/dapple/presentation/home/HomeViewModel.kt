@@ -14,8 +14,8 @@ import kotlinx.coroutines.launch
 
 class HomeViewModel(private val repository: EntryRepository) : ViewModel() {
     /** Enough to cover a day of recordings; the Home list shows the first few. */
-    val recent: StateFlow<List<EntrySummary>> = repository.observeRecent(RECENT_COUNT)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val recent: StateFlow<List<EntrySummary>?> = repository.observeRecent(RECENT_COUNT)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun trash(id: String) = viewModelScope.launch { repository.moveToTrash(id) }
     fun restore(id: String) = viewModelScope.launch { repository.restore(id) }

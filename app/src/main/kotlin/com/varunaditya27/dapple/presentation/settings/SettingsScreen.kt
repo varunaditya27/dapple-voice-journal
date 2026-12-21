@@ -93,7 +93,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTrash: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
             Column {
                 Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineLarge)

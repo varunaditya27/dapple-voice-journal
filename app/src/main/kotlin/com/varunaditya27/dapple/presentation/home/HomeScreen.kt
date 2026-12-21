@@ -72,9 +72,9 @@ fun HomeScreen(
     val recording = recordingState.isActive || recordingState is RecordingState.Saved
 
     val today = LocalDate.now()
-    val todays = recent.filter { it.entry.localDate == today }
+    val todays = recent.orEmpty().filter { it.entry.localDate == today }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp + LocalBarInset.current)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp + LocalBarInset.current)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource(R.drawable.brand_mark), contentDescription = null, modifier = Modifier.height(30.dp))
             Spacer(Modifier.weight(1f))
@@ -102,7 +102,9 @@ fun HomeScreen(
             Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.record_tap), style = DappleText.Tagline)
         }
-        if (recent.isNotEmpty()) {
+        if (recent == null) {
+            Spacer(Modifier.height(0.dp))
+        } else if (recent!!.isNotEmpty()) {
             Spacer(Modifier.height(28.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.recent_memories), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -110,7 +112,7 @@ fun HomeScreen(
             }
             Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                recent.take(HOME_ROWS).forEach { summary ->
+                recent!!.take(HOME_ROWS).forEach { summary ->
                     EntryRow(
                         summary,
                         onOpen = { onOpenEntry(summary.entry.id, false) },
