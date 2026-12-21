@@ -112,7 +112,7 @@ fun RecordButton(
             when (mode) {
                 RecordButtonMode.Idle -> Icon(Icons.Filled.Mic, null, Modifier.size(size * 0.38f), tint = Color.White)
                 RecordButtonMode.Recording -> WaveGlyph(Modifier.size(size * 0.4f))
-                RecordButtonMode.Busy -> CircularProgressIndicator(Modifier.size(size * 0.3f), color = Color.White, strokeWidth = 3.dp)
+                RecordButtonMode.Busy -> Icon(Icons.Filled.Mic, null, Modifier.size(size * 0.38f).graphicsLayer { alpha = 0.55f + 0.45f * breath }, tint = Color.White)
             }
         }
     }
