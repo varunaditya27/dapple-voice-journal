@@ -6,6 +6,13 @@ import android.graphics.Shader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -93,5 +100,33 @@ fun DappleChip(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modi
                 androidx.compose.material3.ProvideTextStyle(MaterialTheme.typography.labelLarge, label)
             }
         }
+    }
+}
+
+/** An on/off switch with a lit track and a thumb that slides. */
+@Composable
+fun DappleSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val ink = MaterialTheme.colorScheme.primary
+    val lit = remember(ink) { androidx.compose.ui.graphics.lerp(ink, Color.White, 0.18f) }
+    val offset by androidx.compose.animation.core.animateDpAsState(if (checked) 22.dp else 0.dp, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "thumb")
+    val track = if (checked) Modifier.background(Brush.verticalGradient(listOf(lit, ink))) else Modifier.background(MaterialTheme.colorScheme.surfaceVariant).sheen()
+    androidx.compose.foundation.layout.Box(
+        modifier
+            .minimumInteractiveComponentSize()
+            .toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onCheckedChange)
+            .size(52.dp, 32.dp)
+            .clip(CircleShape)
+            .then(track)
+            .border(2.dp, if (checked) Color.Transparent else MaterialTheme.colorScheme.outline, CircleShape),
+        contentAlignment = androidx.compose.ui.Alignment.CenterStart,
+    ) {
+        androidx.compose.foundation.layout.Box(
+            Modifier
+                .padding(start = 4.dp)
+                .offset(x = offset)
+                .size(24.dp)
+                .shadow(3.dp, CircleShape)
+                .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFFFEADB))), CircleShape),
+        )
     }
 }

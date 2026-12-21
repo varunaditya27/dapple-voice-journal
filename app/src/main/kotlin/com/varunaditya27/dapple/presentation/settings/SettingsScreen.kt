@@ -1,6 +1,7 @@
 package com.varunaditya27.dapple.presentation.settings
 
 import com.varunaditya27.dapple.core.design.DappleChip
+import com.varunaditya27.dapple.core.design.DappleSwitch
 import com.varunaditya27.dapple.core.design.sheen
 import android.text.format.Formatter
 import androidx.activity.compose.LocalActivity
@@ -255,7 +256,7 @@ private fun SwitchRow(title: Int, hint: Int, checked: Boolean, onChange: (Boolea
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        DappleSwitch(checked, onChange)
     }
 }
 
