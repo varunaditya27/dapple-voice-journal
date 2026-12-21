@@ -24,7 +24,7 @@
     <string name="record_status_saving">Saving</string>
     <string name="record_saved">Saved</string>
     <string name="record_saved_interrupted">Saved. The recording stopped early.</string>
-    <string name="record_saved_hint">Turning your voice into words in the background.</string>
+    <string name="record_saved_hint">Turning your voice into words.</string>
     <string name="record_done">Done</string>
     <string name="record_elapsed">Elapsed time</string>
     <string name="discard_title">Discard this recording?</string>

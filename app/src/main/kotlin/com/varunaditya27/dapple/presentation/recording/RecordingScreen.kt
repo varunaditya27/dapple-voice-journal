@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -193,9 +194,16 @@ private fun SavedPanel(interrupted: Boolean, onDone: () -> Unit) {
     Text(
         stringResource(if (interrupted) R.string.record_saved_interrupted else R.string.record_saved),
         style = MaterialTheme.typography.headlineSmall,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(horizontal = 40.dp),
     )
     Spacer(Modifier.height(8.dp))
-    Text(stringResource(R.string.record_saved_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(
+        stringResource(R.string.record_saved_hint),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(horizontal = 56.dp),
+    )
     Spacer(Modifier.height(32.dp))
     DappleButton(onClick = onDone) { Text(stringResource(R.string.record_done)) }
 }
@@ -213,6 +221,8 @@ private fun FailedPanel(reason: FailureReason, onClose: () -> Unit) {
             },
         ),
         style = MaterialTheme.typography.titleMedium,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(horizontal = 48.dp),
     )
     Spacer(Modifier.height(24.dp))
     DappleButton(onClick = onClose) { Text(stringResource(R.string.fail_close)) }
