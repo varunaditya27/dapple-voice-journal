@@ -105,7 +105,7 @@
 
     <string name="trash_title">Trash</string>
     <string name="trash_empty_title">Trash is empty.</string>
-    <string name="trash_empty_body">Memories you delete wait here until you remove them.</string>
+    <string name="trash_empty_body">Deleted memories show up here.</string>
     <string name="trash_restore">Restore</string>
     <string name="trash_delete_forever">Delete forever</string>
     <string name="trash_empty_action">Empty Trash</string>

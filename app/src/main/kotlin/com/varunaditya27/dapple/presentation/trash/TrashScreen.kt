@@ -2,6 +2,9 @@ package com.varunaditya27.dapple.presentation.trash
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import com.varunaditya27.dapple.core.design.components.BrushStroke
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,11 +70,15 @@ fun TrashScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
-            Text(stringResource(R.string.trash_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.trash_title), style = MaterialTheme.typography.headlineLarge)
+                Spacer(Modifier.height(2.dp))
+                BrushStroke(length = 56.dp)
+            }
             TextButton(onClick = { emptying = true }, enabled = list.isNotEmpty()) { Text(stringResource(R.string.trash_empty_action)) }
         }
         if (entries != null && list.isEmpty()) {
-            EmptyState(stringResource(R.string.trash_empty_title), stringResource(R.string.trash_empty_body))
+            EmptyState(stringResource(R.string.trash_empty_title), stringResource(R.string.trash_empty_body), art = R.drawable.illus_book)
         } else {
             LazyColumn(
                 Modifier.fillMaxSize(),

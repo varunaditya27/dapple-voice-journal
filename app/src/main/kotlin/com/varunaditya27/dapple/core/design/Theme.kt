@@ -6,6 +6,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.varunaditya27.dapple.domain.model.ThemeMode
@@ -34,8 +35,8 @@ private val LightColors = lightColorScheme(
     surfaceContainerLowest = Palette.Paper,
     surfaceContainerLow = Palette.Paper,
     surfaceContainer = Palette.Paper,
-    surfaceContainerHigh = Palette.Peach.copy(alpha = 0.35f),
-    surfaceContainerHighest = Palette.Peach.copy(alpha = 0.5f),
+    surfaceContainerHigh = Color(0xFFFFEADB),
+    surfaceContainerHighest = Color(0xFFFFE2D1),
     outline = Palette.CocoaSoft,
     outlineVariant = Palette.Hairline,
     error = Palette.CoralInk,
