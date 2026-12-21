@@ -66,7 +66,7 @@ fun FloatingNavBar(items: List<NavItem>, currentRoute: String?, onSelect: (Strin
                             .background(fill)
                             .clickable(onClickLabel = item.label) { onSelect(item.route) }
                             .semantics(mergeDescendants = true) { role = Role.Tab; this.selected = selected; contentDescription = item.label }
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            .padding(horizontal = 16.dp, vertical = 13.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(item.icon, null, Modifier.size(22.dp), tint = ink)
