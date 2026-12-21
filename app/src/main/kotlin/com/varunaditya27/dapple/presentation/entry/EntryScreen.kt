@@ -207,7 +207,7 @@ fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (S
                         }
                     }
                 }
-                else -> TranscriptionStatus(d.transcriptionState, d.transcriptionError, onRetry = vm::retry)
+                else -> TranscriptionStatus(d.transcriptionState, onRetry = vm::retry)
             }
             Spacer(Modifier.height(32.dp))
         }
@@ -259,7 +259,7 @@ private fun TitleField(detail: EntryDetail, onSave: (String) -> Unit) {
 }
 
 @Composable
-private fun TranscriptionStatus(state: TranscriptionState, error: String?, onRetry: () -> Unit) {
+private fun TranscriptionStatus(state: TranscriptionState, onRetry: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         when (state) {
             TranscriptionState.PENDING, TranscriptionState.PROCESSING, TranscriptionState.RETRY_PENDING -> {
@@ -273,9 +273,7 @@ private fun TranscriptionStatus(state: TranscriptionState, error: String?, onRet
             }
             TranscriptionState.FAILED -> {
                 StateLabel(state, hasText = false)
-                if (!error.isNullOrBlank()) {
-                    Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Text(stringResource(R.string.failed_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
             }

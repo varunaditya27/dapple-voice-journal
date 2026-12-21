@@ -2,6 +2,7 @@ package com.varunaditya27.dapple.presentation.recording
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -178,7 +179,11 @@ fun RecordingScreen(confirmDiscardOnOpen: Boolean, onClose: () -> Unit) {
 
 @Composable
 private fun SavedPanel(interrupted: Boolean, onDone: () -> Unit) {
-    Illustration(R.drawable.illus_cat, Modifier.padding(horizontal = 32.dp))
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val pop by animateFloatAsState(if (shown) 1f else 0.85f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "pop")
+    val fade by animateFloatAsState(if (shown) 1f else 0f, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "fade")
+    Illustration(R.drawable.illus_cat, Modifier.padding(horizontal = 32.dp).graphicsLayer { scaleX = pop; scaleY = pop; alpha = fade })
     Spacer(Modifier.height(8.dp))
     Text(
         stringResource(if (interrupted) R.string.record_saved_interrupted else R.string.record_saved),

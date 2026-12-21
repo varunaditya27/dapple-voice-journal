@@ -77,6 +77,7 @@
     <string name="state_interrupted">Stopped early</string>
     <string name="transcribing_title">Listening back…</string>
     <string name="transcribing_body">Turning your voice into words.</string>
+    <string name="failed_hint">Check that the speech file is installed in Settings, then try again.</string>
     <string name="retry">Retry</string>
     <string name="entry_when">%1$s at %2$s</string>
     <string name="entry_edit">Edit</string>

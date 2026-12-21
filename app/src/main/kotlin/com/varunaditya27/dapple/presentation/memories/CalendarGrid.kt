@@ -1,6 +1,8 @@
 package com.varunaditya27.dapple.presentation.memories
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,12 +13,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,7 +30,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
+import com.varunaditya27.dapple.core.design.Palette
 import com.varunaditya27.dapple.R
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -47,12 +53,18 @@ fun CalendarGrid(
     val offset = (month.atDay(1).dayOfWeek.value - firstDay.value + 7) % 7
     val cells = List(offset) { null } + (1..month.lengthOfMonth()).map { month.atDay(it) }
 
-    Column(modifier.padding(horizontal = 12.dp)) {
+    Surface(
+        modifier.padding(horizontal = 20.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+    Column(Modifier.padding(horizontal = 8.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             IconButton(onClick = { onShift(-1) }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(R.string.month_previous)) }
             Text(
                 "${month.month.getDisplayName(TextStyle.FULL, locale)} ${month.year}",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(fontStyle = FontStyle.Italic),
             )
             IconButton(onClick = { onShift(1) }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(R.string.month_next)) }
         }
@@ -75,6 +87,7 @@ fun CalendarGrid(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -87,7 +100,8 @@ private fun DayCell(date: LocalDate?, hasEntries: Boolean, onPick: (LocalDate) -
             .aspectRatio(1f)
             .padding(2.dp)
             .clip(CircleShape)
-            .then(if (today) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh) else Modifier)
+            .then(if (hasEntries) Modifier.background(Palette.Butter.copy(alpha = 0.45f)) else Modifier)
+            .then(if (today) Modifier.border(2.dp, Palette.Flame, CircleShape) else Modifier)
             .then(if (hasEntries) Modifier.clickable { onPick(date) } else Modifier)
             .semantics { contentDescription = if (hasEntries) "$label, has memories" else label },
         contentAlignment = Alignment.Center,
@@ -98,7 +112,7 @@ private fun DayCell(date: LocalDate?, hasEntries: Boolean, onPick: (LocalDate) -
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (hasEntries) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Box(Modifier.size(5.dp).clip(CircleShape).background(if (hasEntries) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent))
+            Box(Modifier.size(5.dp).clip(CircleShape).background(if (hasEntries) Palette.CoralInk else androidx.compose.ui.graphics.Color.Transparent))
         }
     }
 }
