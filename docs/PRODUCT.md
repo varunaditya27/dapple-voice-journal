@@ -32,25 +32,25 @@ It is not a habit tracker, a social app or a chatbot. Nothing in it should make 
 | Backup | You export a zip when you want one. A password is optional |
 | AI features | None in version 1 |
 
-Deferred: which Whisper model ships inside the release build. Both `tiny.en` and `base.en` work today and are chosen in Settings. The winner is bundled once it has been compared on real speech.
+Deferred: which Whisper model ships inside the release build. Three work today and are chosen in Settings: Fast (`tiny.en`), More accurate (`base.en`) and Most accurate (`large-v3-turbo-q5_0`, the biggest and slowest). The one to bundle is picked once they have been compared on real speech on a phone.
 
 ## Screens
 
 Three places in the bottom bar: **Home**, **Memories** and **Search**. Settings sits behind the small gear on Home.
 
-**Home.** A greeting, today's date, one large record button and the last few memories. A name is shown only if you type one in Settings. No streaks, no statistics.
+**Home.** A greeting, today's date, and one card holding today as a path of light with the record button under it. On the path, a sun at the current time (a moon at night, in tonight's real phase) and a spot of light for each memory at the hour it was recorded. Below are the last few memories. A name is shown only if you type one in Settings. No streaks, no statistics.
 
-**Recording.** A large timer, a waveform drawn from the real microphone level, and three controls: discard, stop, pause. A notification stays up while recording, so it can continue with the screen off. When you stop, the screen says the memory is saved and that words are on the way.
+**Recording.** A large timer, a waveform drawn from the real microphone level, and three controls: discard, stop, pause. A notification stays up while recording, so it can continue with the screen off. When you stop, the screen says the memory is saved and that the words are on the way.
 
 **Memories.** One row per recording with a title, the time, the length and a line of the transcript or its state. The calendar icon jumps to a date.
 
-**Memory.** The title (tap to edit), the player, and the transcript. Editing the transcript creates a new revision and keeps the original. The memory can be moved to Trash from here.
+**Memory.** The title (tap to edit), the player, and the transcript on a page. If words could not be made, a Retry button appears with a short plain hint. Editing the transcript creates a new revision and keeps the original. The memory can be moved to Trash from here.
 
 **Search.** Matches are highlighted inside the transcript text. A date picker narrows the results.
 
 **Trash.** Restore, delete forever, or empty the whole Trash. Both deleting actions ask first and say they cannot be undone.
 
-**Settings.** Theme, optional name, lock and its delay, speech model and its status, retry for failed transcripts, storage used, export, import, an archive check, Trash and a privacy note.
+**Settings.** Theme, optional name, lock and its delay, the speech model and whether its file is installed, retry for memories without words, storage used, save a backup, restore from a backup, a check of your recordings, Trash and a privacy note.
 
 ## From tap to transcript
 

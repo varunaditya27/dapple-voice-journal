@@ -31,12 +31,12 @@ Everything stays on your phone. The audio is saved first, then turned into text 
 
 ## Status
 
-Version 1 is built and runs on a phone with Android 16. The speech model that ships in the release build has not been chosen yet. See [Verification](docs/ENGINEERING.md#verification) for what has and has not been checked on a device.
+Version 1 is built and runs on a phone with Android 16. Three speech models can be used and the one that ships in the release build has not been chosen yet. See [Verification](docs/ENGINEERING.md#verification) for what has and has not been checked on a device.
 
 ## Documentation
 
 - [Product](docs/PRODUCT.md): what Dapple does, screen by screen.
-- [Design](docs/DESIGN.md): brand, colour, type and controls.
+- [Design](docs/DESIGN.md): brand, colour, type, layout, depth and motion.
 - [Engineering](docs/ENGINEERING.md): stack, data, recording, transcription, archive, build and verification.
 - [Glossary](docs/glossary.md): the technical words, in plain language.
 - [Brand assets](assets/brand): the mark and the banner.

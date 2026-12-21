@@ -35,7 +35,7 @@ Packages under `com.varunaditya27.dapple`:
 
 | Package | Holds |
 |---|---|
-| `core` | Theme, components, time helpers |
+| `core` | Theme, colour, type, shared components, and the helpers for depth, motion and shared-element transitions |
 | `domain` | Models and repository interfaces, with no Android types |
 | `data` | Room, repositories, audio files, search, transcription, archive export and import, settings |
 | `recording` | The recording state machine, the foreground service, the audio recorder |
@@ -77,6 +77,15 @@ A query is turned into FTS5 syntax by `FtsQuery`: words are joined with AND, quo
 - `TranscriptionCoordinator` runs jobs one at a time and keeps the queue in the database. A failed job waits 30 seconds, then longer, for up to 3 attempts. A missing model fails at once with a clear message. `TranscriptionWorker` is the WorkManager entry point that restarts the queue after the process dies.
 - `TranscriptCleaner` removes bracketed sound tags such as `[BLANK_AUDIO]`. `TitleGenerator` takes the first sentence, drops leading filler words and keeps at most eight words.
 - Models are read from `Android/data/com.varunaditya27.dapple/files/models/ggml-<model>.bin`. Development pushes them with adb. The release build will bundle the chosen one.
+- Three models are offered in Settings:
+
+| Settings label | File | Size |
+|---|---|---|
+| Fast | `ggml-tiny.en.bin` | 75 MiB |
+| More accurate | `ggml-base.en.bin` | 142 MiB |
+| Most accurate | `ggml-large-v3-turbo-q5_0.bin` | 547 MiB |
+
+The last is the large-v3-turbo model with 5-bit quantisation, about a third of the size of the unquantised file (547 MiB against 1.5 GiB). It is multilingual, so the JNI bridge forces the language to English. The file used in testing matched the SHA-256 published by the model host.
 
 ## Archive format
 
@@ -88,7 +97,7 @@ The export is a zip with a documented layout called PAIF, version 1. The same de
 - `audio/<id>.m4a` is the original recording.
 - `markdown/` has a readable copy of each memory.
 
-A password is optional and uses AES-256 through zip4j. Export re-reads the finished zip and checks every file against the manifest before it reports success. Import checks the format version, the path of every file, every UUID and every checksum. It skips memories that already exist and never overwrites one. "Check the archive" in Settings reports missing or damaged audio, memories without audio and files that belong to nothing.
+A password is optional and uses AES-256 through zip4j. Export re-reads the finished zip and checks every file against the manifest before it reports success. Import checks the format version, the path of every file, every UUID and every checksum. It skips memories that already exist and never overwrites one. "Check my recordings" in Settings reports missing or damaged audio, memories without audio and files that belong to nothing.
 
 ## Privacy
 
@@ -115,6 +124,8 @@ For transcription in a debug build, push a model:
 adb push ggml-tiny.en.bin /sdcard/Android/data/com.varunaditya27.dapple/files/models/
 ```
 
+The other two files are in the same list of models published with whisper.cpp.
+
 ## Verification
 
 Run on a OnePlus phone with Android 16 and on an Android 15 emulator, December 2026.
@@ -123,18 +134,21 @@ Run on a OnePlus phone with Android 16 and on an Android 15 emulator, December 2
 |---|---|
 | Unit tests | 35 pass |
 | Instrumented tests | 20 pass on the emulator: repository, job queue, archive round trip, password, tampering, unsafe paths |
-| Lint | 0 errors, 5 warnings |
+| Lint | 0 errors, 7 warnings |
 | Recording, pause, stop | Pass on the phone. Files are valid AAC at 44.1 kHz |
 | Crash recovery | Pass. A recording killed mid-way came back as interrupted and played |
 | Discard | Pass. No file, draft or service left behind |
-| Transcription | Pass on the phone with `tiny.en`, about 2.5 s for 9 to 15 s of speech |
+| Transcription | Pass on the phone with `tiny.en`, about 2.5 s for 9 to 15 s of speech. Pass on the emulator with `large-v3-turbo-q5_0`: an 11 s public speech clip came back word for word in about 36 s, which says nothing about phone speed |
 | Playback, search, calendar, Trash, transcript edit | Pass on the phone |
 | Import through the file picker | Pass on the emulator |
+| Touch targets, dark mode, text at 1.6 times | Checked on the emulator for the main screens. No target under 48 dp |
+| App lock | Pass on the emulator with a screen PIN: on, cold start asks, PIN opens, off |
 | Release build with R8 | Installs and opens on the emulator |
 
-Not yet checked on a device: unlocking with a fingerprint, exporting through the file picker, how the widget looks on the home screen, `tiny.en` against `base.en` on real speech, very large font sizes, and recording through phone calls beyond the audio focus path.
+Not yet checked on a device: unlocking with a fingerprint, exporting through the file picker, how the widget looks on the home screen, TalkBack, memory use and speed of `large-v3-turbo-q5_0` on the phone, the three models against each other on real speech, very large font sizes, and recording through phone calls beyond the audio focus path. The emulator renders without a graphics chip, so animations were checked only as stills and short recordings: the light burst after saving and the sideways tab slide were not seen in motion, and the row-to-player stretch was not seen at all.
 
 ## Known limits
 
 - The bar waveform in the player is computed when a memory opens and is skipped for recordings over 15 minutes.
+- `large-v3-turbo-q5_0` is a 547 MiB file, so it needs at least that much free memory and probably more. whisper.cpp publishes no memory figure for it. A phone that cannot spare it fails the job, and the user can choose a smaller model.
 - Whisper decides what a word is. Names and unusual words will sometimes be wrong, which is why transcripts can be edited.
