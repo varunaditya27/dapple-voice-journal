@@ -11,7 +11,10 @@ class AudioStorage(private val root: File) {
     private val audioDir = File(root, "archive/audio")
     private val tempDir = File(root, "archive/tmp")
 
-    fun tempFile(id: String): File = File(tempDir, "$id.m4a").also { tempDir.mkdirs() }
+    /** Crash-safe streaming AAC written while recording; remuxed to M4A when the recording stops. */
+    fun tempFile(id: String): File = File(tempDir, "$id.aac").also { tempDir.mkdirs() }
+
+    fun remuxTarget(id: String): File = File(tempDir, "$id.m4a.part").also { tempDir.mkdirs() }
 
     fun tempFiles(): List<File> = tempDir.listFiles()?.filter { it.isFile }.orEmpty()
 

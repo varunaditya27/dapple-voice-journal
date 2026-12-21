@@ -1,8 +1,10 @@
 package com.varunaditya27.dapple.domain.repository
 
+import com.varunaditya27.dapple.core.time.CaptureTime
 import com.varunaditya27.dapple.domain.model.EntryDetail
 import com.varunaditya27.dapple.domain.model.EntrySummary
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -36,3 +38,16 @@ interface SearchRepository {
 /** Markers wrapped around matched words in [SearchResult.snippet]. */
 const val SNIPPET_OPEN = '\u0001'
 const val SNIPPET_CLOSE = '\u0002'
+
+data class Draft(val id: String, val file: File)
+
+/** The recording subsystem's only door into storage. */
+interface RecordingStore {
+    suspend fun beginDraft(time: CaptureTime): Draft
+
+    /** Finalises the draft's audio and commits the entry. Returns the entry id. */
+    suspend fun commit(draftId: String, elapsedMs: Long?, interrupted: Boolean): String
+    suspend fun discard(draftId: String)
+}
+
+class NothingRecordedException : Exception("The recording contains no usable audio")

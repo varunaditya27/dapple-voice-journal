@@ -1,0 +1,179 @@
+package com.varunaditya27.dapple.presentation.recording
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.varunaditya27.dapple.R
+import com.varunaditya27.dapple.core.design.DappleText
+import com.varunaditya27.dapple.core.design.components.RecordButton
+import com.varunaditya27.dapple.core.design.components.RecordButtonMode
+import com.varunaditya27.dapple.core.design.components.Waveform
+import com.varunaditya27.dapple.core.time.formatDuration
+import com.varunaditya27.dapple.recording.FailureReason
+import com.varunaditya27.dapple.recording.RecordingState
+
+@Composable
+fun RecordingScreen(confirmDiscardOnOpen: Boolean, onClose: () -> Unit) {
+    val vm: RecordingViewModel = viewModel(factory = RecordingViewModel.Factory)
+    val state by vm.state.collectAsStateWithLifecycle()
+    val levels by vm.levels.collectAsStateWithLifecycle()
+    val haptics = LocalHapticFeedback.current
+    var askDiscard by rememberSaveable { mutableStateOf(confirmDiscardOnOpen) }
+
+    // The service starts the recorder a moment after the tap, so Idle only means "done" once we have seen it active.
+    var sawActivity by remember { mutableStateOf(false) }
+    LaunchedEffect(state) {
+        if (state !is RecordingState.Idle) sawActivity = true else if (sawActivity) onClose()
+    }
+
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        when (val s = state) {
+            is RecordingState.Saved -> SavedPanel(s.interrupted) { vm.acknowledge() }
+            is RecordingState.Failed -> FailedPanel(s.reason) { vm.acknowledge() }
+            else -> {
+                val elapsed = when (s) {
+                    is RecordingState.Recording -> s.elapsedMs
+                    is RecordingState.Paused -> s.elapsedMs
+                    else -> 0L
+                }
+                val paused = s is RecordingState.Paused
+                val busy = s is RecordingState.Idle || s is RecordingState.Preparing || s is RecordingState.Finalising
+                Text(
+                    stringResource(
+                        when {
+                            s is RecordingState.Idle || s is RecordingState.Preparing -> R.string.record_status_preparing
+                            s is RecordingState.Finalising -> R.string.record_status_saving
+                            paused -> R.string.record_status_paused
+                            else -> R.string.record_status_recording
+                        },
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                val elapsedLabel = stringResource(R.string.record_elapsed)
+                Text(
+                    formatDuration(elapsed),
+                    style = DappleText.Timer,
+                    modifier = Modifier.semantics {
+                        contentDescription = elapsedLabel
+                        stateDescription = formatDuration(elapsed)
+                    },
+                )
+                Spacer(Modifier.height(24.dp))
+                Waveform(levels, MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(40.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FilledTonalIconButton(onClick = { askDiscard = true }, enabled = !busy, modifier = Modifier.size(56.dp)) {
+                        Icon(Icons.Outlined.DeleteOutline, stringResource(R.string.record_discard))
+                    }
+                    RecordButton(
+                        mode = if (busy) RecordButtonMode.Busy else RecordButtonMode.Recording,
+                        label = stringResource(R.string.record_stop),
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            vm.stop()
+                        },
+                        size = 132.dp,
+                    )
+                    FilledTonalIconButton(
+                        onClick = { if (paused) vm.resume() else vm.pause() },
+                        enabled = !busy,
+                        modifier = Modifier.size(56.dp),
+                    ) {
+                        Icon(
+                            if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                            stringResource(if (paused) R.string.record_resume else R.string.record_pause),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (askDiscard && state.let { it is RecordingState.Recording || it is RecordingState.Paused }) {
+        AlertDialog(
+            onDismissRequest = { askDiscard = false },
+            title = { Text(stringResource(R.string.discard_title)) },
+            text = { Text(stringResource(R.string.discard_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    askDiscard = false
+                    vm.discard()
+                }) { Text(stringResource(R.string.discard_confirm), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { askDiscard = false }) { Text(stringResource(R.string.discard_keep)) } },
+        )
+    }
+}
+
+@Composable
+private fun SavedPanel(interrupted: Boolean, onDone: () -> Unit) {
+    Icon(Icons.Filled.Check, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
+    Spacer(Modifier.height(16.dp))
+    Text(
+        stringResource(if (interrupted) R.string.record_saved_interrupted else R.string.record_saved),
+        style = MaterialTheme.typography.headlineSmall,
+    )
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.record_saved_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Spacer(Modifier.height(32.dp))
+    Button(onClick = onDone) { Text(stringResource(R.string.record_done)) }
+}
+
+@Composable
+private fun FailedPanel(reason: FailureReason, onClose: () -> Unit) {
+    Text(
+        stringResource(
+            when (reason) {
+                FailureReason.PERMISSION -> R.string.fail_permission
+                FailureReason.STORAGE_LOW -> R.string.fail_storage
+                FailureReason.RECORDER_ERROR -> R.string.fail_recorder
+                FailureReason.NOTHING_RECORDED -> R.string.fail_empty
+                FailureReason.SAVE_FAILED -> R.string.fail_save
+            },
+        ),
+        style = MaterialTheme.typography.titleMedium,
+    )
+    Spacer(Modifier.height(24.dp))
+    Button(onClick = onClose) { Text(stringResource(R.string.fail_close)) }
+}
