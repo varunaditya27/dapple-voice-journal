@@ -74,7 +74,7 @@
     <string name="state_retry">Will try again soon</string>
     <string name="state_failed">Couldn\'t turn into words</string>
     <string name="state_no_speech">No speech found</string>
-    <string name="state_interrupted">Stopped early</string>
+    <string name="state_interrupted">Recording ended early</string>
     <string name="transcribing_title">Listening back…</string>
     <string name="transcribing_body">Turning your voice into words.</string>
     <string name="failed_hint">Check that the speech file is installed in Settings, then try again.</string>

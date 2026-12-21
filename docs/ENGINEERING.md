@@ -123,7 +123,7 @@ Run on a OnePlus phone with Android 16 and on an Android 15 emulator, December 2
 |---|---|
 | Unit tests | 35 pass |
 | Instrumented tests | 20 pass on the emulator: repository, job queue, archive round trip, password, tampering, unsafe paths |
-| Lint | 0 errors, 3 warnings |
+| Lint | 0 errors, 5 warnings |
 | Recording, pause, stop | Pass on the phone. Files are valid AAC at 44.1 kHz |
 | Crash recovery | Pass. A recording killed mid-way came back as interrupted and played |
 | Discard | Pass. No file, draft or service left behind |

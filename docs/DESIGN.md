@@ -55,9 +55,9 @@ All three are open-licence fonts bundled in the app. Licences are in [`third_par
 
 ## Layout
 
-The idea comes from the name: a dapple is a patch of sunlight through leaves. The screens sit on a warm wash with faint, uneven patches of light drawn behind everything. Nothing is drawn on top of text.
+The idea comes from the name: a dapple is a patch of sunlight through leaves. Each screen is tinted from the top with the colour of the current hour, fading into Vanilla. Nothing is drawn on top of text.
 
-- **Ground.** A vertical wash from Vanilla to a warmer peach, with fifteen soft light patches at fixed positions. In dark mode the wash is warm brown and the patches are dim amber.
+- **Ground.** A tint from the top edge in the colour of the current hour, fading out by 45% of the height. A memory's own screen uses the hour it was recorded. In dark mode the base is warm brown and the tint is dimmer.
 - **Day arc.** Home shows today as a sun path. The dotted arc runs midnight to midnight with 6, 12 and 18 marked. The sun sits at the current time, and each memory from today is a spot of light at the hour it was recorded. Tapping a spot opens that memory. The record button sits under the arc, in the same card.
 - **Hour colours.** A memory takes its colour from the hour: dawn (Peach to Butter), day (Butter to Apricot), dusk (Apricot to Poppy), night (Lilac). The play button on every row is that orb.
 - **Headers.** Every top-level screen has a Lora title with the yellow brush stroke from the wordmark under it. Home swaps the title for the mark and an italic greeting.
@@ -67,7 +67,7 @@ The idea comes from the name: a dapple is a patch of sunlight through leaves. Th
 
 ## Controls
 
-- **Record button.** Idle, a raised cream disc with an orange microphone. While recording, an orange disc with a white ring, a thin peach ring and the board's white waveform glyph. The ring pulses while recording, unless the phone asks for reduced motion.
+- **Record button.** An orange disc (Flame to Flame Deep) with a white ring and a white microphone. While recording, a thin peach ring and the white waveform glyph. The white glyph on the disc reaches about 3.1 to 1, enough for a symbol. The ring pulses while recording, unless the phone asks for reduced motion.
 - **Raised buttons.** Pause and stop sit either side of the recording disc as cream circles with a soft shadow and an orange glyph; stop is a rounded square. Discard is the same button in the top corner.
 - **Waveform.** Rounded bars from the real microphone level, faded toward the edges.
 - **Player.** A cream pill with an orange play button, bars drawn from the recording, a thin progress line with a knob, and the time. Tapping or dragging the bars seeks.
@@ -75,7 +75,7 @@ The idea comes from the name: a dapple is a patch of sunlight through leaves. Th
 
 ## Empty states
 
-Three illustrations from the same sheet: an open book for "No memories yet.", a sleeping cat for "Transcribing…" and after saving, and photographs for "Nothing here." on a search with no results. Titles are in italic Lora, centred. The edges of each cut-out were cleaned so they sit on both the light and the dark background.
+Three illustrations from the same sheet: an open book for "No memories yet." and an empty Trash, a sleeping cat while words are being made and after saving, and photographs for "Nothing here." on a search with no results. Titles are in italic Lora, centred. The edges of each cut-out were cleaned so they sit on both the light and the dark background.
 
 ## Motion and touch
 
