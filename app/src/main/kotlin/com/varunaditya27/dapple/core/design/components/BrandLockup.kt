@@ -26,7 +26,7 @@ import com.varunaditya27.dapple.R
 fun BrandLockup(modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Image(painterResource(R.drawable.brand_mark), contentDescription = null, modifier = Modifier.size(132.dp))
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayLarge)
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onBackground)
         Canvas(Modifier.width(132.dp).height(12.dp)) {
             val path = Path().apply {
                 moveTo(0f, size.height * 0.75f)

@@ -51,7 +51,7 @@ All three are open-licence fonts bundled in the app. Licences are in [`third_par
 
 ## Controls
 
-- **Record button.** An orange disc with a white ring and a thin peach ring. A microphone when idle, the board's white waveform glyph while recording. The ring pulses while recording, unless the phone asks for reduced motion.
+- **Record button.** Idle, a raised cream disc with an orange microphone. While recording, an orange disc with a white ring, a thin peach ring and the board's white waveform glyph. The ring pulses while recording, unless the phone asks for reduced motion.
 - **Raised buttons.** Pause and stop sit either side of the recording disc as cream circles with a soft shadow and an orange glyph; stop is a rounded square. Discard is the same button in the top corner.
 - **Waveform.** Rounded bars from the real microphone level, faded toward the edges.
 - **Player.** A cream pill with an orange play button, bars drawn from the recording, a thin progress line with a knob, and the time. Tapping or dragging the bars seeks.

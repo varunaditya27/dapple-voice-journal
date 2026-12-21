@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -60,32 +61,50 @@ fun RecordButton(
     } else {
         1f
     }
+    val idle = mode == RecordButtonMode.Idle
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val semanticsModifier = Modifier
+        .semantics {
+            contentDescription = label
+            if (onClick != null) role = Role.Button
+        }
+        .clickable(enabled = onClick != null && mode != RecordButtonMode.Busy, onClick = { onClick?.invoke() })
     Box(modifier.size(size * 1.2f), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier
-                .size(size)
-                .scale(pulse * 1.08f)
-                .clip(CircleShape)
-                .background(Color(0xFFFB9B73).copy(alpha = 0.18f))
-                .border(3.dp, Color(0xFFFB9B73).copy(alpha = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) 0.6f else 0.9f), CircleShape),
-        )
-        Box(
-            Modifier
-                .size(size * 0.93f)
-                .clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Palette.FlameLight, Palette.Flame)))
-                .border(3.dp, Palette.Paper, CircleShape)
-                .semantics {
-                    contentDescription = label
-                    if (onClick != null) role = Role.Button
+        if (idle) {
+            // The board's idle state: a raised cream disc with an orange microphone.
+            Box(
+                Modifier
+                    .size(size * 0.93f)
+                    .shadow(10.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(if (dark) MaterialTheme.colorScheme.surface else Palette.CreamControl)
+                    .then(semanticsModifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Mic, null, Modifier.size(size * 0.42f), tint = Palette.FlameDeep)
+            }
+        } else {
+            Box(
+                Modifier
+                    .size(size)
+                    .scale(pulse * 1.08f)
+                    .clip(CircleShape)
+                    .background(Color(0xFFFB9B73).copy(alpha = 0.18f))
+                    .border(3.dp, Color(0xFFFB9B73).copy(alpha = if (dark) 0.6f else 0.9f), CircleShape),
+            )
+            Box(
+                Modifier
+                    .size(size * 0.93f)
+                    .clip(CircleShape)
+                    .background(Brush.radialGradient(listOf(Palette.FlameLight, Palette.Flame)))
+                    .border(3.dp, Palette.Paper, CircleShape)
+                    .then(semanticsModifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                when (mode) {
+                    RecordButtonMode.Recording -> WaveGlyph(Modifier.size(size * 0.4f))
+                    else -> CircularProgressIndicator(Modifier.size(size * 0.3f), color = Color.White, strokeWidth = 3.dp)
                 }
-                .clickable(enabled = onClick != null && mode != RecordButtonMode.Busy, onClick = { onClick?.invoke() }),
-            contentAlignment = Alignment.Center,
-        ) {
-            when (mode) {
-                RecordButtonMode.Idle -> Icon(Icons.Filled.Mic, null, Modifier.size(size * 0.36f), tint = Color.White)
-                RecordButtonMode.Recording -> WaveGlyph(Modifier.size(size * 0.4f))
-                RecordButtonMode.Busy -> CircularProgressIndicator(Modifier.size(size * 0.3f), color = Color.White, strokeWidth = 3.dp)
             }
         }
     }
