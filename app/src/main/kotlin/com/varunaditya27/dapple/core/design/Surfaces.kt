@@ -5,6 +5,7 @@ import android.graphics.BitmapShader
 import android.graphics.Shader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -19,6 +20,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.unit.dp
 
 /** Light catches the top edge and the lower edge warms up, so a card reads as paper with depth, not a flat fill. */
 @Composable
@@ -65,4 +68,30 @@ fun DappleButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Bo
         colors = ButtonDefaults.buttonColors(containerColor = if (enabled) Color.Transparent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
         content = content,
     )
+}
+
+/** A choice chip: the chosen one glows butter to apricot, the others are paper with a lit top edge. */
+@Composable
+fun DappleChip(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null, label: @Composable () -> Unit) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+    val ink = if (selected) Palette.Cocoa else MaterialTheme.colorScheme.onSurfaceVariant
+    val fill = if (selected) Modifier.background(Brush.verticalGradient(listOf(Palette.Butter, Palette.Apricot.copy(alpha = 0.8f)))) else Modifier.sheen()
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        modifier = modifier.minimumInteractiveComponentSize(),
+        shape = shape,
+        color = if (selected) Color.Transparent else MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color.Transparent else MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        androidx.compose.foundation.layout.Row(
+            fill.padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides ink) {
+                leading?.invoke()
+                androidx.compose.material3.ProvideTextStyle(MaterialTheme.typography.labelLarge, label)
+            }
+        }
+    }
 }

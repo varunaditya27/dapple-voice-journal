@@ -47,14 +47,14 @@ class DappleWidget : GlanceAppWidget() {
         provideContent {
             Row(
                 GlanceModifier.fillMaxSize()
-                    .background(ColorProvider(day = Palette.Vanilla, night = Palette.NightSurface))
+                    .background(ImageProvider(R.drawable.widget_bg))
                     .cornerRadius(28.dp)
                     .padding(8.dp)
                     .clickable(open),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    GlanceModifier.size(44.dp).background(ColorProvider(day = Palette.FlameDeep, night = Palette.FlameDeep)).cornerRadius(22.dp),
+                    GlanceModifier.size(44.dp).background(ImageProvider(R.drawable.widget_disc)).cornerRadius(22.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(

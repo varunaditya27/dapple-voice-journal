@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.settings
 
+import com.varunaditya27.dapple.core.design.DappleChip
 import com.varunaditya27.dapple.core.design.sheen
 import android.text.format.Formatter
 import androidx.activity.compose.LocalActivity
@@ -104,7 +105,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTrash: () -> Unit) {
                 Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark)
                         .forEach { (mode, label) ->
-                            FilterChip(selected = settings.theme == mode, onClick = { vm.setTheme(mode) }, label = { Text(stringResource(label)) })
+                            DappleChip(selected = settings.theme == mode, onClick = { vm.setTheme(mode) }, label = { Text(stringResource(label)) })
                         }
                 }
                 NameField(settings.displayName, vm::setName)
@@ -124,7 +125,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenTrash: () -> Unit) {
                     Text(stringResource(R.string.lock_timeout), Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodyMedium)
                     Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(0, 60, 300, 900).forEach { seconds ->
-                            FilterChip(
+                            DappleChip(
                                 selected = settings.lockTimeoutSeconds == seconds,
                                 onClick = { vm.setLockTimeout(seconds) },
                                 label = {

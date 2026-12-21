@@ -1,5 +1,11 @@
 package com.varunaditya27.dapple.presentation.search
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import com.varunaditya27.dapple.core.design.sheen
+import com.varunaditya27.dapple.core.design.DappleChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
@@ -73,7 +79,7 @@ fun SearchScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
         OutlinedTextField(
             query,
             onValueChange = { vm.query.value = it },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surface).sheen(),
             placeholder = { Text(stringResource(R.string.search_hint)) },
             leadingIcon = { Icon(Icons.Outlined.Search, null) },
             trailingIcon = {
@@ -85,15 +91,15 @@ fun SearchScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             shape = RoundedCornerShape(28.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
                 focusedBorderColor = Palette.Flame,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
             ),
         )
         Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val active = from != null
-            FilterChip(
+            DappleChip(
                 selected = active,
                 onClick = { picking = true },
                 label = {
@@ -102,7 +108,7 @@ fun SearchScreen(onOpenEntry: (id: String, play: Boolean) -> Unit) {
                         else if (from == to) from!!.format(format) else "${from!!.format(format)} - ${to!!.format(format)}",
                     )
                 },
-                leadingIcon = { Icon(Icons.Outlined.DateRange, null) },
+                leading = { Icon(Icons.Outlined.DateRange, null, Modifier.size(18.dp)) },
             )
             if (active) {
                 TextButton(onClick = { vm.setRange(null, null) }) { Text(stringResource(R.string.search_dates_clear)) }
