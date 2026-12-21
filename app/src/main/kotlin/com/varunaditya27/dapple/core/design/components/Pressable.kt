@@ -39,10 +39,10 @@ fun Modifier.pressable(enabled: Boolean = true, role: Role? = Role.Button, onCli
 @Composable
 fun Modifier.appear(index: Int = 0): Modifier {
     val still = rememberReducedMotion()
-    val progress = remember { Animatable(if (still) 1f else 0f) }
+    val progress = remember { Animatable(if (still) 1f else 0.3f) }
     LaunchedEffect(Unit) {
         if (!still) {
-            delay(minOf(index, 7) * 55L)
+            delay(minOf(index, 7) * 35L)
             progress.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 260f))
         }
     }

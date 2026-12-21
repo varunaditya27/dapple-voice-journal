@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.entry
 
+import com.varunaditya27.dapple.core.design.morphs
 import com.varunaditya27.dapple.core.design.sheen
 import android.net.Uri
 import com.varunaditya27.dapple.core.design.hourColors
@@ -125,7 +126,7 @@ fun AudioPlayer(file: File, durationMs: Long, autoplay: Boolean, orbKey: String,
         player.seekTo(position)
     }
     Surface(
-        modifier.fillMaxWidth(),
+        modifier.fillMaxWidth().morphs(orbKey.replaceFirst("orb-", "card-"), 40.dp),
         shape = RoundedCornerShape(40.dp),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 6.dp,

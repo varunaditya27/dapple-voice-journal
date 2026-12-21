@@ -1,5 +1,6 @@
 package com.varunaditya27.dapple.presentation.common
 
+import com.varunaditya27.dapple.core.design.morphs
 import com.varunaditya27.dapple.core.design.sheen
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
@@ -107,7 +108,7 @@ fun EntryRow(
     val title = entry.displayTitle()
     val (orbFrom, orbTo) = hourColors(entry.capturedAt().hour)
     Surface(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(onClick = onOpen),
+        modifier.fillMaxWidth().morphs("card-${entry.id}", 24.dp).clip(RoundedCornerShape(24.dp)).clickable(onClick = onOpen),
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(24.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),

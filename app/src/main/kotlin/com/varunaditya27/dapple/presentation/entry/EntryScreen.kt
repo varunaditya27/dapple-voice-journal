@@ -5,6 +5,7 @@ import com.varunaditya27.dapple.core.design.DappleButton
 import com.varunaditya27.dapple.core.design.sheen
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -130,7 +131,10 @@ fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (S
             ) { Icon(Icons.Outlined.DeleteOutline, stringResource(R.string.move_to_trash)) }
         }
         val d = when (val s = state) {
-            EntryState.Loading -> return@Column
+            EntryState.Loading -> {
+                EntrySkeleton()
+                return@Column
+            }
             EntryState.Missing -> {
                 EmptyState(stringResource(R.string.entry_not_found), "")
                 return@Column
@@ -152,12 +156,12 @@ fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (S
             )
             if (d.entry.status == EntryStatus.INTERRUPTED) {
                 Spacer(Modifier.height(4.dp))
-                Text(stringResource(R.string.state_interrupted), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.state_interrupted), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.appear(1))
             }
             Spacer(Modifier.height(16.dp))
             val audio = d.audio
             if (audio != null && audio.integrity == IntegrityStatus.OK && vm.audioFile(audio.relativePath).exists()) {
-                AudioPlayer(vm.audioFile(audio.relativePath), audio.durationMs, autoplay, orbKey = "orb-${d.entry.id}", hour = d.entry.capturedAt().hour, modifier = Modifier.appear(2))
+                AudioPlayer(vm.audioFile(audio.relativePath), audio.durationMs, autoplay, orbKey = "orb-${d.entry.id}", hour = d.entry.capturedAt().hour)
             } else {
                 Text(stringResource(R.string.entry_audio_missing), color = MaterialTheme.colorScheme.error)
             }
@@ -211,7 +215,7 @@ fun EntryScreen(id: String, autoplay: Boolean, onBack: () -> Unit, onTrashed: (S
                         }
                     }
                 }
-                else -> TranscriptionStatus(d.transcriptionState, onRetry = vm::retry)
+                else -> Box(Modifier.appear(3)) { TranscriptionStatus(d.transcriptionState, onRetry = vm::retry) }
             }
             Spacer(Modifier.height(32.dp))
         }
@@ -295,4 +299,25 @@ private fun Page(editing: Boolean = false, content: @Composable () -> Unit) {
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(if (editing) 2.dp else 1.dp, if (editing) Palette.Flame else MaterialTheme.colorScheme.outlineVariant),
     ) { Box(Modifier.sheen().padding(horizontal = 20.dp, vertical = 18.dp)) { content() } }
+}
+
+/** Shapes of the page, shimmering softly, so there is something alive while the memory loads. */
+@Composable
+private fun EntrySkeleton() {
+    val still = com.varunaditya27.dapple.core.design.components.rememberReducedMotion()
+    val sweep by androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton").animateFloat(
+        0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1200, easing = androidx.compose.animation.core.LinearEasing)), label = "sweep",
+    )
+    val base = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+    val glint = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
+    val x = if (still) 0.5f else sweep
+    val brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+        0f to base, (x - 0.15f).coerceIn(0f, 1f) to base, x.coerceIn(0f, 1f) to glint, (x + 0.15f).coerceIn(0f, 1f) to base, 1f to base,
+    )
+    Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Box(Modifier.fillMaxWidth(0.6f).height(34.dp).background(brush, RoundedCornerShape(12.dp)))
+        Box(Modifier.fillMaxWidth(0.35f).height(16.dp).background(brush, RoundedCornerShape(8.dp)))
+        Box(Modifier.fillMaxWidth().height(64.dp).background(brush, RoundedCornerShape(32.dp)))
+        Box(Modifier.fillMaxWidth().height(120.dp).background(brush, RoundedCornerShape(24.dp)))
+    }
 }

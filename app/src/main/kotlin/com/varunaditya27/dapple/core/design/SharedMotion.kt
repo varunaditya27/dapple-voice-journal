@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.SharedTransitionScope.OverlayClip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -36,4 +37,25 @@ fun Modifier.flies(key: String): Modifier {
     val scope = LocalSharedTransition.current ?: return this
     val visibility = LocalScreenVisibility.current ?: return this
     return with(scope) { this@flies.sharedElement(rememberSharedContentState(key), visibility) }
+}
+
+/**
+ * Marks a surface that stretches into another one: a memory's card on the list becomes the player card on its page.
+ * The content changes, so both stay visible while the shape moves.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun Modifier.morphs(key: String, corner: androidx.compose.ui.unit.Dp): Modifier {
+    val scope = LocalSharedTransition.current ?: return this
+    val visibility = LocalScreenVisibility.current ?: return this
+    return with(scope) {
+        this@morphs.sharedBounds(
+            rememberSharedContentState(key),
+            visibility,
+            enter = androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.fadeOut(),
+            boundsTransform = { _, _ -> androidx.compose.animation.core.spring(dampingRatio = 0.78f, stiffness = 380f) },
+            clipInOverlayDuringTransition = OverlayClip(androidx.compose.foundation.shape.RoundedCornerShape(corner)),
+        )
+    }
 }
