@@ -47,7 +47,31 @@ Speech recognition is Whisper, run on the phone by whisper.cpp. Three sizes can 
 
 ## Status
 
-Version 1 is built and runs on a phone with Android 16. Three speech models can be used and the one that ships in the release build has not been chosen yet. See [Verification](docs/ENGINEERING.md#verification) for what has and has not been checked on a device.
+Version 1 is built and runs on a phone with Android 16. The release APK is lean: it carries no speech model, so you add one to the phone yourself (below). See [Verification](docs/ENGINEERING.md#verification) for what has and has not been checked on a device.
+
+## Install
+
+Get the APK from [Releases](https://github.com/varunaditya27/dapple-voice-journal/releases). Dapple has no internet permission, so it cannot download a speech model itself. You put one on the phone from a computer with [adb](https://developer.android.com/tools/adb), which comes with Android's platform-tools. On the phone, turn on Developer options and USB debugging, then plug it in and accept the prompt.
+
+```bash
+adb install dapple-1.0.0.apk
+
+curl -L -O https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin
+adb shell mkdir -p /sdcard/Android/data/com.varunaditya27.dapple/files/models
+adb push ggml-tiny.en.bin /sdcard/Android/data/com.varunaditya27.dapple/files/models/
+```
+
+The `mkdir` is needed on a fresh install. Without it `adb push` fails with "Is a directory". Open Dapple, go to Settings and the model shows as installed. A recording made before a model is installed is still saved. Use retry in Settings to make its words once a model is there.
+
+Pick one model, or push several and switch in Settings:
+
+| Settings name | File | Size | Download |
+| --- | --- | --- | --- |
+| Fast | `ggml-tiny.en.bin` | 74 MiB | [link](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin) |
+| More accurate | `ggml-base.en.bin` | 141 MiB | [link](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin) |
+| Most accurate | `ggml-large-v3-turbo-q5_0.bin` | 547 MiB | [link](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin) |
+
+Fast and More accurate are English only. Most accurate needs a phone with memory to spare; if it fails, switch back to a smaller one.
 
 ## Build it
 

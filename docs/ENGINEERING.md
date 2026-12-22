@@ -76,7 +76,7 @@ A query is turned into FTS5 syntax by `FtsQuery`: words are joined with AND, quo
 - whisper.cpp is built with `GGML_BACKEND_DL` and `GGML_CPU_ALL_VARIANTS`, so the fastest CPU variant for the phone is picked at run time. For this the APK uses legacy native library packaging (`useLegacyPackaging = true`), which keeps the libraries as files that can be opened by name.
 - `TranscriptionCoordinator` runs jobs one at a time and keeps the queue in the database. A failed job waits 30 seconds, then longer, for up to 3 attempts. A missing model fails at once with a clear message. `TranscriptionWorker` is the WorkManager entry point that restarts the queue after the process dies.
 - `TranscriptCleaner` removes bracketed sound tags such as `[BLANK_AUDIO]`. `TitleGenerator` takes the first sentence, drops leading filler words and keeps at most eight words.
-- Models are read from `Android/data/com.varunaditya27.dapple/files/models/ggml-<model>.bin`. Development pushes them with adb. The release build will bundle the chosen one.
+- Models are read from `Android/data/com.varunaditya27.dapple/files/models/ggml-<model>.bin`. They are pushed with adb in debug and release builds alike; no build bundles one.
 - Three models are offered in Settings:
 
 | Settings label | File | Size |

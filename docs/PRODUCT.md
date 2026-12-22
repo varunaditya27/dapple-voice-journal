@@ -32,7 +32,7 @@ It is not a habit tracker, a social app or a chatbot. Nothing in it should make 
 | Backup | You export a zip when you want one. A password is optional |
 | AI features | None in version 1 |
 
-Deferred: which Whisper model ships inside the release build. Three work today and are chosen in Settings: Fast (`tiny.en`), More accurate (`base.en`) and Most accurate (`large-v3-turbo-q5_0`, the biggest and slowest). The one to bundle is picked once they have been compared on real speech on a phone.
+Decided: the release APK bundles no speech model, to stay small. The user puts one on the phone with adb (see the README). Three work today and are chosen in Settings: Fast (`tiny.en`), More accurate (`base.en`) and Most accurate (`large-v3-turbo-q5_0`, the biggest and slowest).
 
 ## Screens
 
